@@ -337,6 +337,7 @@
         id: 'debatecard-search.search',
         label: 'DebateCard Search: search cards',
         keywords: ['debatecard', 'debate', 'card', 'search', 'find', 'evidence', 'popup'],
+        defaultKey: 'Mod-Shift-D',  // Cmd+Shift+D; change it in CardMirror's keybindings settings
         run: function (api) { openPopup(api); },
       },
       {
