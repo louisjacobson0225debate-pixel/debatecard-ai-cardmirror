@@ -1,0 +1,9 @@
+{
+  "id": "debatecard-ai",
+  "name": "DebateCard AI",
+  "version": "0.2.0",
+  "description": "Search your DebateCard AI cards in a popup and insert them where your cursor is, with formatting.",
+  "author": "Wendy",
+  "apiVersion": 1,
+  "minAppVersion": "0.1.0-beta.22"
+}
