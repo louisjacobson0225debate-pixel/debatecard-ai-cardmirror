@@ -9,18 +9,18 @@
 // asks CardMirror to collect the queue (api.flowPost - the plugin never opens a socket itself)
 // and pastes each card into the editor you're in, through CardMirror's normal paste path, so
 // the tag, cite, underlining and highlights come through.
- 
+
 (function registerDebateCardAiPlugin() {
   var APP_ID = 'debatecard-ai';
   var POLL_MS = 700;
   var timer = null;
   var inFlight = false;
- 
+
   function say(api, message) {
     try { if (api && typeof api.showToast === 'function') api.showToast(message); } catch (e) { /* ignore */ }
     try { console.log('[DebateCard AI] ' + message); } catch (e) { /* ignore */ }
   }
- 
+
   // flowApps() returns a promise of every registered flow app.
   function appIsRunning(api) {
     if (!api || typeof api.flowApps !== 'function') return Promise.resolve(false);
@@ -33,7 +33,7 @@
       })
       .catch(function () { return false; });
   }
- 
+
   function editorElement() {
     var active = document.activeElement;
     if (active && active.closest) {
@@ -42,13 +42,13 @@
     }
     return document.querySelector('.ProseMirror');
   }
- 
+
   function plainText(html) {
     var div = document.createElement('div');
     div.innerHTML = html;
     return div.innerText || div.textContent || '';
   }
- 
+
   // Paste the HTML the way a real Cmd+V arrives.
   function pasteHtml(html) {
     var target = editorElement();
@@ -60,7 +60,7 @@
     target.dispatchEvent(event);
     return true;
   }
- 
+
   function collect(api, announce) {
     if (inFlight) return Promise.resolve(0);
     inFlight = true;
@@ -92,7 +92,7 @@
       })
       .then(function (n) { inFlight = false; return n; });
   }
- 
+
   function toggleAutoPaste(api) {
     if (timer) {
       clearInterval(timer);
@@ -109,8 +109,8 @@
       say(api, 'DebateCard AI auto-paste is on. Cards you insert will paste where your cursor is.');
     });
   }
- 
- 
+
+
   // ------------------------------------------------------------------ search popup
   // Remember the last editor you were typing in, so cards go where your cursor was even
   // though the popup's search box has focus. ProseMirror keeps its own cursor position, and
@@ -120,27 +120,27 @@
     var ed = e.target && e.target.closest ? e.target.closest('.ProseMirror') : null;
     if (ed) lastEditor = ed;
   }, true);
- 
+
   var popup = null;
- 
+
   function isDark() {
     var c = getComputedStyle(document.body).backgroundColor || '';
     var m = c.match(/\d+(\.\d+)?/g);
     if (!m || m.length < 3) return false;
     return (0.299 * m[0] + 0.587 * m[1] + 0.114 * m[2]) < 128;
   }
- 
+
   function el(tag, attrs, text) {
     var x = document.createElement(tag);
     for (var k in (attrs || {})) x.setAttribute(k, attrs[k]);
     if (text != null) x.textContent = text;
     return x;
   }
- 
+
   function closePopup() {
     if (popup) { popup.root.remove(); popup = null; }
   }
- 
+
   function insertCard(api, html, button) {
     var target = lastEditor && document.contains(lastEditor) ? lastEditor : editorElement();
     if (!target) { say(api, 'Click into a document first, then insert again.'); return; }
@@ -150,7 +150,7 @@
     target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
     if (button) { button.textContent = 'Inserted ✓'; setTimeout(function () { button.textContent = 'Insert'; }, 1500); }
   }
- 
+
   function renderResults(api, results) {
     var list = popup.list;
     list.innerHTML = '';
@@ -173,7 +173,7 @@
       list.appendChild(item);
     });
   }
- 
+
   function runSearch(api, attempt) {
     if (!popup) return;
     var query = popup.input.value;
@@ -200,7 +200,7 @@
       })
       .catch(function (e) { if (popup) popup.status.textContent = 'Search failed: ' + (e && e.message ? e.message : e); });
   }
- 
+
   function openPopup(api) {
     if (popup) { closePopup(); return; }
     var dark = isDark();
@@ -218,7 +218,7 @@
     root.appendChild(panel);
     document.body.appendChild(root);
     popup = { root: root, input: input, status: status, list: list, seq: 0, line: line, btn: btnStyle };
- 
+
     root.addEventListener('mousedown', function (e) { if (e.target === root) closePopup(); });
     close.addEventListener('click', closePopup);
     var debounce = null;
@@ -239,7 +239,7 @@
       else runSearch(api, 0);  // empty query lists the newest cards
     });
   }
- 
+
   // Says exactly what the plugin can see, to make problems easy to report.
   function checkConnection(api) {
     if (!api || typeof api.flowApps !== 'function') {
@@ -266,7 +266,7 @@
       })
       .catch(function (e) { say(api, 'Connection check failed: ' + (e && e.message ? e.message : e)); });
   }
- 
+
   if (typeof window.__registerCardMirrorPlugin !== 'function') return;
   window.__registerCardMirrorPlugin({
     id: APP_ID,
@@ -300,4 +300,3 @@
     ],
   });
 })();
- 
