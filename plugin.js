@@ -14,6 +14,7 @@
   var APP_ID = 'debatecard-ai';          // the DebateCard AI app (flow app) we talk to
   var PLUGIN_ID = 'debatecard-search';    // this plugin's own id
   var POLL_MS = 700;
+  var NOT_RUNNING = 'DebateCard AI is not running. Double-click \u201cStart DebateCard AI\u201d once, or double-click \u201cTurn ON auto-start\u201d in its folder so it is always running in the background (no page needed).';
   var timer = null;
   var inFlight = false;
 
@@ -242,7 +243,7 @@
         if (!reply || !reply.ok) {
           popup.status.textContent = reply && reply.error === 'timeout'
             ? 'DebateCard AI is busy (importing or loading). Try again in a moment.'
-            : 'DebateCard AI is not running. Start it, then search again.';
+            : NOT_RUNNING;
           return;
         }
         var b = reply.body || {};
@@ -263,6 +264,7 @@
 
   function openPopup(api) {
     if (popup) { closePopup(); return; }
+    if (typeof closeBrowse === 'function') closeBrowse();
     var dark = isDark();
     var bg = dark ? '#1f1f22' : '#ffffff', fg = dark ? '#eeeeee' : '#111111', line = dark ? '#3a3a40' : '#dddddd';
     var root = el('div', { style: 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:6vh;' });
@@ -295,8 +297,220 @@
     input.focus();
     appIsRunning(api).then(function (up) {
       if (!popup) return;
-      if (!up) popup.status.textContent = 'DebateCard AI is not running. Start it, then search.';
+      if (!up) popup.status.textContent = NOT_RUNNING;
       else runSearch(api, 0);  // empty query lists the newest cards
+    });
+  }
+
+
+  // ------------------------------------------------------------------ browse popup
+  // Pocket / hat / block outline of every file imported into DebateCard AI, like CardMirror's
+  // own outline: pick a file, expand and collapse, filter, and insert any heading with
+  // everything under it (or a single card / analytic).
+  var browse = null;
+  var BADGE = { pocket: 'POC', hat: 'HAT', block: 'BLK', tag: 'TAG', analytic: 'ANL', other: 'TXT' };
+  var LEVEL = { pocket: 0, hat: 1, block: 2, tag: 3, analytic: 3, other: 3 };
+
+  function closeBrowse() { if (browse) { browse.root.remove(); browse = null; } }
+
+  function browseStatus(text) { if (browse) browse.status.textContent = text; }
+
+  function post(api, route, body) {
+    return Promise.resolve(api.flowPost(APP_ID, route, body)).then(function (reply) {
+      if (!reply || !reply.ok) {
+        throw new Error(reply && reply.error === 'timeout' ? 'DebateCard AI is busy. Try again in a moment.' : NOT_RUNNING);
+      }
+      if (reply.status === 404) throw new Error('DebateCard AI is an older version. Install DebateCard AI Final 1.4 or newer.');
+      return reply.body || {};
+    });
+  }
+
+  function row(kind, title, depth, opts) {
+    var r = el('div', { style: 'display:flex;align-items:center;gap:8px;padding:5px 12px 5px ' + (12 + depth * 22) + 'px;cursor:pointer;border-radius:6px;margin:0 6px;' });
+    var arrow = el('span', { style: 'width:12px;opacity:.7;font-size:11px;flex:none;' }, opts && opts.arrow != null ? opts.arrow : '');
+    var badge = el('span', { style: 'flex:none;font-size:11px;letter-spacing:.05em;border:1px solid ' + browse.line + ';border-radius:5px;padding:1px 5px;opacity:.85;' }, BADGE[kind] || kind);
+    var text = el('span', { style: 'flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:15px;' }, title || '(untitled)');
+    r.appendChild(arrow); r.appendChild(badge); r.appendChild(text);
+    if (opts && opts.sub) r.appendChild(el('span', { style: 'flex:none;font-size:12px;opacity:.6;max-width:45%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;' }, opts.sub));
+    return r;
+  }
+
+  function select(index) {
+    var rows = browse.rows;
+    if (!rows.length) { browse.sel = -1; return; }
+    browse.sel = Math.max(0, Math.min(rows.length - 1, index));
+    rows.forEach(function (x, i) { x.el.style.background = i === browse.sel ? browse.selBg : 'transparent'; });
+    rows[browse.sel].el.scrollIntoView({ block: 'nearest' });
+  }
+
+  function addRow(r) {
+    var i = browse.rows.length;
+    browse.rows.push(r);
+    r.el.addEventListener('mouseenter', function () { select(i); });
+    r.el.addEventListener('click', function () { select(i); if (r.toggle) r.toggle(); else if (r.open) r.open(); });
+    r.el.addEventListener('dblclick', function () { if (r.insert) r.insert(); });
+    r.el.addEventListener('contextmenu', function (e) { e.preventDefault(); if (r.toggle) r.toggle(); });
+    browse.list.appendChild(r.el);
+  }
+
+  // ---- file list (and headings across every file when searching)
+  function showFiles(api) {
+    browse.mode = 'files';
+    browse.input.placeholder = 'Search files, pockets, hats and blocks…';
+    browse.hint.textContent = '↑↓ navigate   ↵ open file / insert heading   ⌘↵ show heading in its file   esc close';
+    loadFiles(api);
+  }
+
+  function loadFiles(api) {
+    var seq = ++browse.seq;
+    var query = browse.input.value;
+    browseStatus('Loading…');
+    post(api, '/outline-files', { query: query }).then(function (b) {
+      if (!browse || seq !== browse.seq || browse.mode !== 'files') return;
+      if (!b.ok) { browseStatus('Failed: ' + (b.error || 'unknown error')); return; }
+      browse.list.innerHTML = ''; browse.rows = [];
+      if (b.headings && b.headings.length) {
+        browse.list.appendChild(el('div', { style: 'font-size:12px;opacity:.6;padding:8px 14px 2px;' }, 'Pockets, hats and blocks (' + b.headingTotal + ')'));
+        b.headings.forEach(function (h) {
+          var r = { el: row(h.k, h.t, 0, { sub: h.where }) };
+          r.insert = function () { insertItem(api, h.path, h.i, r.el); };
+          r.open = function () { openFile(api, h.path, h.i); };
+          addRow(r);
+        });
+        browse.list.appendChild(el('div', { style: 'font-size:12px;opacity:.6;padding:10px 14px 2px;' }, 'Files (' + b.fileTotal + ')'));
+      }
+      b.files.forEach(function (f) {
+        var c = f.counts || {};
+        var sub = [c.pocket ? c.pocket + ' poc' : '', c.hat ? c.hat + ' hat' : '', c.block ? c.block + ' blk' : '', c.tag ? c.tag + ' cards' : ''].filter(Boolean).join(' · ');
+        var r = { el: row('file', f.name, 0, { sub: sub }) };
+        r.el.children[1].textContent = 'FILE';
+        r.open = function () { openFile(api, f.path); };
+        addRow(r);
+      });
+      select(0);
+      browseStatus(b.note || (b.fileTotal + ' files' + (query ? ' match' : '') + '. Enter opens a file; on a pocket, hat or block it inserts it with everything under it.'));
+    }).catch(function (e) { if (browse) browseStatus(e.message || String(e)); });
+  }
+
+  // ---- one file's outline as a tree
+  function openFile(api, path, focusIndex) {
+    browse.mode = 'file';
+    browse.input.value = '';
+    browseStatus('Opening…');
+    post(api, '/outline-file', { path: path }).then(function (b) {
+      if (!browse) return;
+      if (!b.ok) { browseStatus(b.error || 'Could not open that file.'); return; }
+      browse.file = { path: path, name: b.name, items: b.items, collapsed: {} };
+      // Start like CardMirror: pockets and hats open, blocks closed (unless we jumped into one).
+      b.items.forEach(function (it, i) { if (it.k === 'block') browse.file.collapsed[i] = true; });
+      if (focusIndex != null) delete browse.file.collapsed[focusIndex];
+      browse.input.placeholder = 'Search in ' + b.name + '…';
+      browse.hint.textContent = '↑↓ navigate   ↵ insert   →/← expand/collapse   right-click: expand/collapse   esc back to files';
+      renderFile(api, focusIndex);
+      browseStatus(b.name + ' · ' + b.items.length + ' items. Enter or double-click inserts the item with everything under it.');
+    }).catch(function (e) { if (browse) browseStatus(e.message || String(e)); });
+  }
+
+  function hasChildren(items, i) {
+    var lvl = LEVEL[items[i].k];
+    return lvl <= 2 && i + 1 < items.length && LEVEL[items[i + 1].k] > lvl;
+  }
+
+  function renderFile(api, focusIndex) {
+    var f = browse.file, items = f.items;
+    var ws = browse.input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    var keep = null;
+    if (ws.length) {  // matches plus the headings above them
+      keep = {};
+      var trail = [];
+      items.forEach(function (it, i) {
+        var lvl = LEVEL[it.k];
+        trail = trail.filter(function (j) { return LEVEL[items[j].k] < lvl; });
+        var t = (it.t || '').toLowerCase();
+        if (ws.every(function (w) { return t.indexOf(w) !== -1; })) {
+          keep[i] = true; trail.forEach(function (j) { keep[j] = true; });
+        }
+        if (lvl <= 2) trail.push(i);
+      });
+    }
+    browse.list.innerHTML = ''; browse.rows = [];
+    var hiddenBelow = 99, selIndex = 0;
+    items.forEach(function (it, i) {
+      var lvl = LEVEL[it.k];
+      if (lvl > hiddenBelow) return;
+      hiddenBelow = 99;
+      if (keep && !keep[i]) return;
+      var kids = hasChildren(items, i);
+      var closed = kids && !keep && f.collapsed[i];
+      if (closed) hiddenBelow = lvl;
+      var r = { el: row(it.k, it.t, Math.min(lvl, 3), { arrow: kids ? (closed ? '›' : '⌄') : '' }), index: i };
+      r.insert = function () { insertItem(api, f.path, i, r.el); };
+      if (kids) r.toggle = function () { f.collapsed[i] = !f.collapsed[i]; renderFile(api, i); };
+      if (i === focusIndex) selIndex = browse.rows.length;
+      addRow(r);
+    });
+    select(selIndex);
+  }
+
+  function insertItem(api, path, i, rowEl) {
+    browseStatus('Inserting…');
+    if (rowEl) rowEl.style.opacity = '.5';
+    post(api, '/outline-insert', { path: path, i: i, docTitle: docTitleOf(api) }).then(function (b) {
+      if (rowEl) rowEl.style.opacity = '1';
+      if (b.status === 'ok') { browseStatus((b.message || 'Inserted.') + ' ✓'); return; }
+      if (b.status === 'pending') { browseStatus('CardMirror is asking whether to allow DebateCard AI. Click Always Allow and it goes in. Don\'t insert again.'); return; }
+      browseStatus(b.message || b.error || 'Could not insert that.');
+    }).catch(function (e) { if (rowEl) rowEl.style.opacity = '1'; browseStatus(e.message || String(e)); });
+  }
+
+  function openBrowse(api) {
+    if (browse) { closeBrowse(); return; }
+    if (popup) closePopup();
+    var dark = isDark();
+    var bg = dark ? '#1f1f22' : '#ffffff', fg = dark ? '#eeeeee' : '#111111', line = dark ? '#3a3a40' : '#dddddd';
+    var root = el('div', { style: 'position:fixed;inset:0;z-index:2147483000;background:rgba(0,0,0,.35);display:flex;align-items:flex-start;justify-content:center;padding-top:8vh;' });
+    var panel = el('div', { style: 'width:min(820px,92vw);height:74vh;display:flex;flex-direction:column;background:' + bg + ';color:' + fg + ';border:1px solid ' + line + ';border-radius:12px;box-shadow:0 12px 40px rgba(0,0,0,.35);font-family:-apple-system,BlinkMacSystemFont,sans-serif;' });
+    var status = el('div', { style: 'font-size:12px;opacity:.7;padding:8px 14px;border-bottom:1px solid ' + line + ';' }, '');
+    var list = el('div', { style: 'overflow:auto;flex:1;padding:6px 0;' });
+    var foot = el('div', { style: 'border-top:1px solid ' + line + ';' });
+    var input = el('input', { type: 'text', style: 'width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border:none;outline:none;background:transparent;color:' + fg + ';' });
+    var hint = el('div', { style: 'font-size:12px;opacity:.6;padding:8px 14px;border-top:1px solid ' + line + ';white-space:pre-wrap;' }, '');
+    foot.appendChild(input); foot.appendChild(hint);
+    panel.appendChild(status); panel.appendChild(list); panel.appendChild(foot);
+    root.appendChild(panel);
+    document.body.appendChild(root);
+    browse = { root: root, list: list, input: input, status: status, hint: hint, line: line,
+               selBg: dark ? '#2b3550' : '#dde6ff', rows: [], sel: -1, seq: 0, mode: 'files', file: null };
+
+    root.addEventListener('mousedown', function (e) { if (e.target === root) closeBrowse(); });
+    var debounce = null;
+    input.addEventListener('input', function () {
+      clearTimeout(debounce);
+      if (browse.mode === 'file') debounce = setTimeout(function () { renderFile(api); }, 120);
+      else debounce = setTimeout(function () { loadFiles(api); }, 300);
+    });
+    panel.addEventListener('keydown', function (e) {
+      e.stopPropagation();  // keep CardMirror shortcuts out of the popup
+      var r = browse.rows[browse.sel];
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        if (browse.mode === 'file') { browse.input.value = ''; showFiles(api); } else closeBrowse();
+      } else if (e.key === 'ArrowDown') { e.preventDefault(); select(browse.sel + 1); }
+      else if (e.key === 'ArrowUp') { e.preventDefault(); select(browse.sel - 1); }
+      else if (e.key === 'ArrowRight' && r && r.toggle && browse.file && browse.file.collapsed[r.index]) { e.preventDefault(); r.toggle(); }
+      else if (e.key === 'ArrowLeft' && r && r.toggle && browse.file && !browse.file.collapsed[r.index]) { e.preventDefault(); r.toggle(); }
+      else if (e.key === 'Enter' && r) {
+        e.preventDefault();
+        // Files open; headings insert (Cmd+Enter on a search result opens it in its file instead).
+        if (r.insert && !(e.metaKey && r.open)) r.insert();
+        else if (r.open) r.open();
+      }
+    });
+    input.focus();
+    appIsRunning(api).then(function (up) {
+      if (!browse) return;
+      if (!up) browseStatus(NOT_RUNNING);
+      showFiles(api);
     });
   }
 
@@ -339,6 +553,13 @@
         keywords: ['debatecard', 'debate', 'card', 'search', 'find', 'evidence', 'popup'],
         defaultKey: 'Mod-Shift-D',  // Cmd+Shift+D; change it in CardMirror's keybindings settings
         run: function (api) { openPopup(api); },
+      },
+      {
+        id: 'debatecard-search.browse',
+        label: 'DebateCard Search: browse pockets, hats and blocks',
+        keywords: ['debatecard', 'browse', 'outline', 'pocket', 'hat', 'block', 'file', 'insert'],
+        defaultKey: 'Mod-Shift-B',  // Cmd+Shift+B; change it in CardMirror's keybindings settings
+        run: function (api) { openBrowse(api); },
       },
       {
         id: 'debatecard-search.auto-paste',
