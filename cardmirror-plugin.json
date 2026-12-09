@@ -1,7 +1,7 @@
 {
-  "id": "debatecard-ai",
-  "name": "DebateCard AI",
-  "version": "0.3.0",
+  "id": "debatecard-search",
+  "name": "DebateCard Search",
+  "version": "1.0.0",
   "description": "Search your DebateCard AI cards in a popup and insert them where your cursor is, with formatting.",
   "author": "Wendy",
   "apiVersion": 1,

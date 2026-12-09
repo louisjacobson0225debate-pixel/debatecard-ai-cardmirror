@@ -11,7 +11,8 @@
 // the tag, cite, underlining and highlights come through.
 
 (function registerDebateCardAiPlugin() {
-  var APP_ID = 'debatecard-ai';
+  var APP_ID = 'debatecard-ai';          // the DebateCard AI app (flow app) we talk to
+  var PLUGIN_ID = 'debatecard-search';    // this plugin's own id
   var POLL_MS = 700;
   var timer = null;
   var inFlight = false;
@@ -43,10 +44,11 @@
     return document.querySelector('.ProseMirror');
   }
 
+  // One line per paragraph (innerText of a detached element has no line breaks).
   function plainText(html) {
     var div = document.createElement('div');
-    div.innerHTML = html;
-    return div.innerText || div.textContent || '';
+    div.innerHTML = String(html).replace(/<\/(p|h[1-6]|div)>/gi, '\n').replace(/<br\s*\/?>/gi, '\n');
+    return (div.textContent || '').replace(/\n{2,}/g, '\n').trim();
   }
 
   // Paste the HTML the way a real Cmd+V arrives.
@@ -141,14 +143,69 @@
     if (popup) { popup.root.remove(); popup = null; }
   }
 
-  function insertCard(api, html, button) {
+  function pasteInto(api, html) {
     var target = lastEditor && document.contains(lastEditor) ? lastEditor : editorElement();
-    if (!target) { say(api, 'Click into a document first, then insert again.'); return; }
+    if (!target) { say(api, 'Click into a document first, then insert again.'); return false; }
     var data = new DataTransfer();
     data.setData('text/html', '<p></p>' + html);
     data.setData('text/plain', plainText(html));
     target.dispatchEvent(new ClipboardEvent('paste', { clipboardData: data, bubbles: true, cancelable: true }));
-    if (button) { button.textContent = 'Inserted ✓'; setTimeout(function () { button.textContent = 'Insert'; }, 1500); }
+    return true;
+  }
+
+  function flash(button, text) {
+    if (!button) return;
+    button.textContent = text;
+    setTimeout(function () { button.textContent = 'Insert'; }, 1800);
+  }
+
+  // Preferred path: DebateCard AI hands the card to CardMirror's own insert route, which reads
+  // CardMirror's card format exactly (tag, cite, underline, emphasis, highlights). A plain
+  // paste can lose that formatting, so pasting is only the fallback.
+  function docTitleOf(api) {
+    try { var d = api.docInfo && api.docInfo(); return d && d.docTitle ? d.docTitle : ''; } catch (e) { return ''; }
+  }
+
+  function insertCard(api, html, button, cardId) {
+    if (button) button.textContent = 'Inserting…';
+    Promise.resolve(api.flowPost(APP_ID, '/insert-card', { id: cardId || '', html: html, text: plainText(html), docTitle: docTitleOf(api) }))
+      .then(function (reply) {
+        var b = reply && reply.ok ? reply.body : null;
+        if (b && b.ok && b.status === 'ok') {
+          flash(button, 'Inserted ✓');
+          if (popup) popup.status.textContent = (b.message || 'Inserted.') + (b.cardmirror ? ' (CardMirror ' + b.cardmirror + ', full card)' : '');
+          if (b.message && b.message.indexOf('update CardMirror') !== -1 && !insertCard.warned) { insertCard.warned = true; say(api, b.message); }
+          return;
+        }
+        if (b && b.ok && b.status === 'pending') {
+          flash(button, 'Click Allow');
+          say(api, 'CardMirror is asking whether to allow DebateCard AI. Click Always Allow and the card goes in. Don\'t click Insert again.');
+          return;
+        }
+        var why = !reply || !reply.ok ? 'DebateCard AI did not answer (' + (reply && reply.error) + ').'
+          : reply.status === 404 ? 'DebateCard AI is an older version. Start version 3.6 or newer.'
+          : (b && b.message) ? b.message : 'DebateCard AI could not insert it directly.';
+        say(api, why + ' Pasted as plain text instead, so formatting may be lost.');
+        if (pasteInto(api, html)) flash(button, 'Inserted ✓');
+      })
+      .catch(function () { if (pasteInto(api, html)) flash(button, 'Inserted ✓'); });
+  }
+
+  // Re-apply each element's inline style through the style API, marked important, so
+  // CardMirror's own CSS (or a content policy on style attributes) can't wipe the preview's
+  // highlights and underlines.
+  function applyInlineStyles(root) {
+    var els = root.querySelectorAll('[style]');
+    for (var i = 0; i < els.length; i += 1) {
+      var css = els[i].getAttribute('style') || '';
+      css.split(';').forEach(function (decl) {
+        var k = decl.indexOf(':');
+        if (k < 1) return;
+        var name = decl.slice(0, k).trim().toLowerCase(), value = decl.slice(k + 1).trim();
+        if (name.indexOf('mso-') === 0) return;
+        try { els[i].style.setProperty(name, value, 'important'); } catch (e) { /* ignore */ }
+      });
+    }
   }
 
   function renderResults(api, results) {
@@ -159,15 +216,15 @@
       var top = el('div', { style: 'display:flex;gap:10px;align-items:flex-start;' });
       var tag = el('div', { style: 'flex:1;font-weight:bold;font-size:15px;' }, r.tag);
       var btn = el('button', { style: popup.btn }, 'Insert');
-      btn.addEventListener('click', function () { insertCard(api, r.insert_html, btn); });
+      btn.addEventListener('click', function () { insertCard(api, r.insert_html, btn, r.id); });
       top.appendChild(tag); top.appendChild(btn);
       item.appendChild(top);
       item.appendChild(el('div', { style: 'font-size:12px;opacity:.7;margin:3px 0;' }, r.chips.join('  ·  ')));
-      var cite = el('div', { style: 'font-size:13px;' }); cite.innerHTML = r.cite_html; item.appendChild(cite);
+      var cite = el('div', { style: 'font-size:13px;' }); cite.innerHTML = r.cite_html; applyInlineStyles(cite); item.appendChild(cite);
       if (r.body_html) {
         var det = el('details', { style: 'font-size:13px;margin-top:4px;' });
         det.appendChild(el('summary', { style: 'cursor:pointer;opacity:.8;' }, 'Show card'));
-        var body = el('div', { style: 'margin-top:6px;' }); body.innerHTML = r.body_html; det.appendChild(body);
+        var body = el('div', { style: 'margin-top:6px;' }); body.innerHTML = r.body_html; applyInlineStyles(body); det.appendChild(body);
         item.appendChild(det);
       }
       list.appendChild(item);
@@ -184,7 +241,7 @@
         if (!popup || seq !== popup.seq) return;
         if (!reply || !reply.ok) {
           popup.status.textContent = reply && reply.error === 'timeout'
-            ? 'DebateCard AI took too long to answer. Try again.'
+            ? 'DebateCard AI is busy (importing or loading). Try again in a moment.'
             : 'DebateCard AI is not running. Start it, then search again.';
           return;
         }
@@ -195,7 +252,10 @@
           return;
         }
         if (!b.ok) { popup.status.textContent = 'Search failed: ' + (b.error || 'unknown error'); return; }
-        popup.status.textContent = b.results.length + ' results · ' + b.method + ' · ' + b.total + ' cards indexed';
+        var cm = b.cardmirror || api.appVersion || '';
+        var old = cm && /^(0\.|1\.[0-4]\.)/.test(cm);
+        popup.status.textContent = b.results.length + ' results · ' + b.method + ' · ' + b.total + ' cards indexed · CardMirror ' + cm +
+          (old ? ' (too old for highlights: update CardMirror to 1.5.0 or newer)' : '');
         renderResults(api, b.results);
       })
       .catch(function (e) { if (popup) popup.status.textContent = 'Search failed: ' + (e && e.message ? e.message : e); });
@@ -260,7 +320,7 @@
         }
         return Promise.resolve(api.flowPost(APP_ID, '/ping', {})).then(function (r) {
           say(api, r && r.ok && r.status === 200
-            ? 'Connected to DebateCard AI. Auto-paste is ' + (timer ? 'on.' : 'off. Run "DebateCard AI: turn auto-paste on/off".')
+            ? 'Connected to DebateCard AI (CardMirror ' + api.appVersion + '). Auto-paste is ' + (timer ? 'on.' : 'off. Run "DebateCard AI: turn auto-paste on/off".')
             : 'DebateCard AI answered with an error: ' + JSON.stringify(r));
         });
       })
@@ -269,31 +329,31 @@
 
   if (typeof window.__registerCardMirrorPlugin !== 'function') return;
   window.__registerCardMirrorPlugin({
-    id: APP_ID,
-    name: 'DebateCard AI',
+    id: PLUGIN_ID,
+    name: 'DebateCard Search',
     apiVersion: 1,
     commands: [
       {
-        id: 'debatecard-ai.search',
-        label: 'DebateCard AI: search cards',
+        id: 'debatecard-search.search',
+        label: 'DebateCard Search: search cards',
         keywords: ['debatecard', 'debate', 'card', 'search', 'find', 'evidence', 'popup'],
         run: function (api) { openPopup(api); },
       },
       {
-        id: 'debatecard-ai.auto-paste',
-        label: 'DebateCard AI: turn auto-paste on/off',
+        id: 'debatecard-search.auto-paste',
+        label: 'DebateCard Search: turn auto-paste on/off',
         keywords: ['debatecard', 'debate', 'card', 'search', 'paste', 'auto'],
         run: function (api) { toggleAutoPaste(api); },
       },
       {
-        id: 'debatecard-ai.check',
-        label: 'DebateCard AI: check connection',
+        id: 'debatecard-search.check',
+        label: 'DebateCard Search: check connection',
         keywords: ['debatecard', 'debate', 'card', 'check', 'connection', 'status'],
         run: function (api) { return checkConnection(api); },
       },
       {
-        id: 'debatecard-ai.paste-now',
-        label: 'DebateCard AI: paste waiting cards now',
+        id: 'debatecard-search.paste-now',
+        label: 'DebateCard Search: paste waiting cards now',
         keywords: ['debatecard', 'debate', 'card', 'paste', 'now'],
         run: function (api) { return collect(api, true); },
       },

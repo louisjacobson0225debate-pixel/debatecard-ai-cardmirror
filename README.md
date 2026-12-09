@@ -1,14 +1,24 @@
-# DebateCard AI for CardMirror
+# DebateCard Search for CardMirror (v1.0.0)
 
-A CardMirror plugin that opens a search popup over your document, searches your DebateCard AI card index, and inserts cards at your cursor with their formatting (tag, cite, underlining, highlights).
+Search your DebateCard AI card library from inside CardMirror and insert full cards
+(tag, cite, body, underline, emphasis, highlights) right where your cursor is.
 
-It needs the DebateCard AI app running on the same computer. The plugin talks to it only through CardMirror's local bridge (127.0.0.1, token-protected).
+## What you need
+- CardMirror 1.5.0 or newer (needed for fully formatted inserts).
+- The DebateCard AI app (Final / 1.0) running on the same Mac.
 
-## Commands
-- **DebateCard AI: search cards** - open the search popup
-- **DebateCard AI: turn auto-paste on/off** - paste cards sent from the DebateCard AI page
-- **DebateCard AI: paste waiting cards now**
-- **DebateCard AI: check connection**
+## Install
+1. In CardMirror, uninstall any older "DebateCard AI" or "DebateCard Search" plugin, then quit CardMirror (Cmd+Q) and reopen it.
+2. Install this plugin from GitHub: `louisjacobson0225debate-pixel/debatecard-ai-cardmirror`.
+   (Or use **Load plugin from file** and pick `plugin.js` from this repo.)
+3. Start the DebateCard AI app. The first insert asks CardMirror for permission: choose **Always Allow**.
 
-## Release assets
-Each release attaches `cardmirror-plugin.json` (manifest) and `plugin.js` (bundle), as CardMirror's installer expects.
+## Use
+Open the command palette and run **DebateCard Search: Search cards**. Type a query, then click
+**Insert** on a result. Other commands: check connection, turn auto-paste on/off, paste waiting cards now.
+
+## Files
+- `plugin.js` – the plugin (id `debatecard-search`)
+- `cardmirror-plugin.json` – plugin manifest (version 1.0.0)
+
+Each GitHub release must attach both files as assets.
