@@ -313,6 +313,42 @@
 
   function closeBrowse() { if (browse) { browse.root.remove(); browse = null; } }
 
+  var FILTERS = [{ k: 'all', label: 'All' }, { k: 'pocket', label: 'Pockets' }, { k: 'hat', label: 'Hats' }, { k: 'block', label: 'Blocks' }];
+
+  function styleTabs() {
+    FILTERS.forEach(function (f) {
+      var on = browse.filter === f.k, t = browse.tabs[f.k];
+      t.setAttribute('style', 'font-size:13px;padding:4px 12px;border-radius:999px;cursor:pointer;border:1px solid ' + browse.line +
+        ';background:' + (on ? browse.selBg : 'transparent') + ';color:inherit;font-weight:' + (on ? '600' : '400') + ';');
+    });
+  }
+
+  function setFilter(k) {
+    browse.filter = k;
+    styleTabs();
+    if (browse.mode === 'file') renderFile(browse.api); else loadFiles(browse.api);
+  }
+
+  function cycleFilter(step) {
+    var n = 0;
+    FILTERS.forEach(function (f, i) { if (f.k === browse.filter) n = i; });
+    setFilter(FILTERS[(n + step + FILTERS.length) % FILTERS.length].k);
+  }
+
+  // Shift+Enter (or Enter, with the setting on): open the whole file in CardMirror, in its own tab.
+  function openInCardMirror(api, path, rowEl) {
+    if (!path) return;
+    browseStatus('Opening in CardMirror…');
+    post(api, '/open-file', { path: path }).then(function (b) {
+      if (b.status === 'ok') { browseStatus((b.message || 'Opened.') + ' ✓'); closeBrowse(); return; }
+      browseStatus(b.message || b.error || 'Could not open that file.');
+    }).catch(function (e) { browseStatus(e.message || String(e)); });
+  }
+
+  function enterOpens(api) {
+    try { return !!(api.settings && api.settings.get('enter-opens')); } catch (e) { return false; }
+  }
+
   function browseStatus(text) { if (browse) browse.status.textContent = text; }
 
   function post(api, route, body) {
@@ -357,7 +393,7 @@
   function showFiles(api) {
     browse.mode = 'files';
     browse.input.placeholder = 'Search files, pockets, hats and blocks…';
-    browse.hint.textContent = '↑↓ navigate   ↵ open file / insert heading   ⌘↵ show heading in its file   esc close';
+    browse.hint.textContent = '↑↓ navigate   ↵ open file / insert heading   ⌘↵ show heading in its file   ⇧↵ open file in CardMirror   tab: all / pockets / hats / blocks   esc close';
     loadFiles(api);
   }
 
@@ -365,30 +401,36 @@
     var seq = ++browse.seq;
     var query = browse.input.value;
     browseStatus('Loading…');
-    post(api, '/outline-files', { query: query }).then(function (b) {
+    var kinds = browse.filter === 'all' ? [] : [browse.filter];
+    post(api, '/outline-files', { query: query, kinds: kinds }).then(function (b) {
       if (!browse || seq !== browse.seq || browse.mode !== 'files') return;
       if (!b.ok) { browseStatus('Failed: ' + (b.error || 'unknown error')); return; }
       browse.list.innerHTML = ''; browse.rows = [];
       if (b.headings && b.headings.length) {
-        browse.list.appendChild(el('div', { style: 'font-size:12px;opacity:.6;padding:8px 14px 2px;' }, 'Pockets, hats and blocks (' + b.headingTotal + ')'));
+        var what = browse.filter === 'all' ? 'Pockets, hats and blocks' : (browse.filter === 'pocket' ? 'Pockets' : browse.filter === 'hat' ? 'Hats' : 'Blocks');
+        browse.list.appendChild(el('div', { style: 'font-size:12px;opacity:.6;padding:8px 14px 2px;' }, what + ' (' + b.headingTotal +
+          (b.headingTotal > b.headings.length ? ', showing ' + b.headings.length + '; type to narrow' : '') + ')'));
         b.headings.forEach(function (h) {
-          var r = { el: row(h.k, h.t, 0, { sub: h.where }) };
+          var r = { el: row(h.k, h.t, 0, { sub: h.where }), path: h.path };
           r.insert = function () { insertItem(api, h.path, h.i, r.el); };
           r.open = function () { openFile(api, h.path, h.i); };
           addRow(r);
         });
         browse.list.appendChild(el('div', { style: 'font-size:12px;opacity:.6;padding:10px 14px 2px;' }, 'Files (' + b.fileTotal + ')'));
       }
-      b.files.forEach(function (f) {
+      if (browse.filter !== 'all' && !(b.headings && b.headings.length)) browse.list.appendChild(el('div', { style: 'padding:10px 14px;opacity:.6;' }, 'No matches.'));
+      if (browse.filter === 'all') b.files.forEach(function (f) {
         var c = f.counts || {};
         var sub = [c.pocket ? c.pocket + ' poc' : '', c.hat ? c.hat + ' hat' : '', c.block ? c.block + ' blk' : '', c.tag ? c.tag + ' cards' : ''].filter(Boolean).join(' · ');
-        var r = { el: row('file', f.name, 0, { sub: sub }) };
+        var r = { el: row('file', f.name, 0, { sub: sub }), path: f.path };
         r.el.children[1].textContent = 'FILE';
         r.open = function () { openFile(api, f.path); };
         addRow(r);
       });
       select(0);
-      browseStatus(b.note || (b.fileTotal + ' files' + (query ? ' match' : '') + '. Enter opens a file; on a pocket, hat or block it inserts it with everything under it.'));
+      browseStatus(b.note || (browse.filter === 'all'
+        ? b.fileTotal + ' files' + (query ? ' match' : '') + '. Enter opens a file; on a pocket, hat or block it inserts it with everything under it.'
+        : b.headingTotal + ' ' + browse.filter + 's' + (query ? ' match' : '') + ' across your files. Enter inserts one with everything under it; Shift+Enter opens its file in CardMirror.'));
     }).catch(function (e) { if (browse) browseStatus(e.message || String(e)); });
   }
 
@@ -405,7 +447,7 @@
       b.items.forEach(function (it, i) { if (it.k === 'block') browse.file.collapsed[i] = true; });
       if (focusIndex != null) delete browse.file.collapsed[focusIndex];
       browse.input.placeholder = 'Search in ' + b.name + '…';
-      browse.hint.textContent = '↑↓ navigate   ↵ insert   →/← expand/collapse   right-click: expand/collapse   esc back to files';
+      browse.hint.textContent = '↑↓ navigate   ↵ insert   ⇧↵ open file in CardMirror   →/← expand/collapse   tab: all / pockets / hats / blocks   esc back to files';
       renderFile(api, focusIndex);
       browseStatus(b.name + ' · ' + b.items.length + ' items. Enter or double-click inserts the item with everything under it.');
     }).catch(function (e) { if (browse) browseStatus(e.message || String(e)); });
@@ -419,6 +461,23 @@
   function renderFile(api, focusIndex) {
     var f = browse.file, items = f.items;
     var ws = browse.input.value.toLowerCase().split(/\s+/).filter(Boolean);
+    if (browse.filter !== 'all') {  // only pockets / hats / blocks, as a flat list with where they sit
+      browse.list.innerHTML = ''; browse.rows = [];
+      var trail = ['', '', ''];
+      items.forEach(function (it, i) {
+        var lvl = LEVEL[it.k];
+        if (lvl <= 2) { trail[lvl] = it.t; for (var j = lvl + 1; j < 3; j += 1) trail[j] = ''; }
+        if (it.k !== browse.filter) return;
+        var t = (it.t || '').toLowerCase();
+        if (!ws.every(function (w) { return t.indexOf(w) !== -1; })) return;
+        var r = { el: row(it.k, it.t, 0, { sub: trail.slice(0, lvl).filter(Boolean).join(' › ') }), index: i, path: f.path };
+        r.insert = function () { insertItem(api, f.path, i, r.el); };
+        addRow(r);
+      });
+      if (!browse.rows.length) browse.list.appendChild(el('div', { style: 'padding:10px 14px;opacity:.6;' }, 'No matches.'));
+      select(0);
+      return;
+    }
     var keep = null;
     if (ws.length) {  // matches plus the headings above them
       keep = {};
@@ -443,7 +502,7 @@
       var kids = hasChildren(items, i);
       var closed = kids && !keep && f.collapsed[i];
       if (closed) hiddenBelow = lvl;
-      var r = { el: row(it.k, it.t, Math.min(lvl, 3), { arrow: kids ? (closed ? '›' : '⌄') : '' }), index: i };
+      var r = { el: row(it.k, it.t, Math.min(lvl, 3), { arrow: kids ? (closed ? '›' : '⌄') : '' }), index: i, path: f.path };
       r.insert = function () { insertItem(api, f.path, i, r.el); };
       if (kids) r.toggle = function () { f.collapsed[i] = !f.collapsed[i]; renderFile(api, i); };
       if (i === focusIndex) selIndex = browse.rows.length;
@@ -476,11 +535,21 @@
     var input = el('input', { type: 'text', style: 'width:100%;box-sizing:border-box;font-size:17px;padding:12px 14px;border:none;outline:none;background:transparent;color:' + fg + ';' });
     var hint = el('div', { style: 'font-size:12px;opacity:.6;padding:8px 14px;border-top:1px solid ' + line + ';white-space:pre-wrap;' }, '');
     foot.appendChild(input); foot.appendChild(hint);
-    panel.appendChild(status); panel.appendChild(list); panel.appendChild(foot);
+    var tabBar = el('div', { style: 'display:flex;gap:6px;padding:8px 12px;border-bottom:1px solid ' + line + ';align-items:center;' });
+    panel.appendChild(tabBar); panel.appendChild(status); panel.appendChild(list); panel.appendChild(foot);
     root.appendChild(panel);
     document.body.appendChild(root);
     browse = { root: root, list: list, input: input, status: status, hint: hint, line: line,
-               selBg: dark ? '#2b3550' : '#dde6ff', rows: [], sel: -1, seq: 0, mode: 'files', file: null };
+               selBg: dark ? '#2b3550' : '#dde6ff', rows: [], sel: -1, seq: 0, mode: 'files', file: null,
+               filter: 'all', tabs: {}, api: api };
+
+    FILTERS.forEach(function (f, n) {
+      var t = el('button', { title: f.label + ' (Tab or \u2318' + (n + 1) + ')' }, f.label);
+      t.addEventListener('click', function () { setFilter(f.k); input.focus(); });
+      browse.tabs[f.k] = t; tabBar.appendChild(t);
+    });
+    tabBar.appendChild(el('span', { style: 'font-size:11px;opacity:.55;margin-left:auto;' }, 'Tab switches'));
+    styleTabs();
 
     root.addEventListener('mousedown', function (e) { if (e.target === root) closeBrowse(); });
     var debounce = null;
@@ -492,6 +561,9 @@
     panel.addEventListener('keydown', function (e) {
       e.stopPropagation();  // keep CardMirror shortcuts out of the popup
       var r = browse.rows[browse.sel];
+      if (e.key === 'Tab') { e.preventDefault(); cycleFilter(e.shiftKey ? -1 : 1); return; }
+      if (e.metaKey && e.key >= '1' && e.key <= '4') { e.preventDefault(); setFilter(FILTERS[+e.key - 1].k); return; }
+      if (e.key === 'Enter' && r && r.path && (e.shiftKey !== enterOpens(api))) { e.preventDefault(); openInCardMirror(api, r.path); return; }
       if (e.key === 'Escape') {
         e.preventDefault();
         if (browse.mode === 'file') { browse.input.value = ''; showFiles(api); } else closeBrowse();
@@ -546,6 +618,15 @@
     id: PLUGIN_ID,
     name: 'DebateCard Search',
     apiVersion: 1,
+    settings: [
+      {
+        key: 'enter-opens',
+        label: 'Browse popup: Enter opens the file in CardMirror',
+        type: 'boolean',
+        default: false,
+        description: 'On: Enter opens the whole file in its own CardMirror tab and Shift+Enter inserts. Off: the reverse.',
+      },
+    ],
     commands: [
       {
         id: 'debatecard-search.search',
