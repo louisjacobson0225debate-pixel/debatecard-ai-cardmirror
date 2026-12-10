@@ -1,0 +1,322 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>DebateCard AI</title>
+<meta name="claude:search" content="A one-page website for DebateCard AI, a free Mac app that searches your debate files and inserts full evidence cards into CardMirror. It shows a mock CardMirror window with the search popup, lists features, setup steps, keyboard shortcuts and troubleshooting. Styled like a highlighted debate evidence card in black, white and highlighter cyan.">
+<meta name="description" content="Search every debate file on your Mac and drop full, formatted cards into CardMirror with one shortcut. Free, runs on your own computer.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<style>
+/* VOICE everyday tool for debaters, confident and clear
+   IDEA the page is cut like a debate evidence card: bold tag, small cite, underlined body, cyan highlighter
+   PICTURE a CardMirror-style document window with the Cmd+Shift+D search popup open over it
+   COLOUR white paper, black ink, highlighter cyan as the big field, yellow highlight as second marker
+   TYPE Archivo wide 800 for tags and titles, Source Serif 4 for evidence text
+   LAYOUT title and download across the top, the window full width beneath on a cyan field; phone stacks title, window, buttons */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1114);--ink:light-dark(#111416,#eef3f5);--soft:light-dark(#5a6268,#a3adb3);--line:light-dark(#d9dee1,#2a3237);--cy:#2fd8f5;--cyf:light-dark(#2fd8f5,#0b5866);--hl:light-dark(#7ee9fb,#1b7f91);--yl:light-dark(#fff27a,#7a6d12);--pap:light-dark(#ffffff,#151b1f);--pap2:light-dark(#f4f7f8,#1b2328)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px;scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo",system-ui,-apple-system,sans-serif;overflow-x:clip}
+a{color:inherit}
+h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
+h1{font-size:clamp(40px,6vw,68px)}
+h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
+h3{font-size:19px;line-height:1.25}
+p{margin:0 0 12px}
+.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.lede{font-size:clamp(17px,1.6vw,20px);max-width:640px;color:var(--ink)}
+.u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
+.hl{background:var(--hl);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 2px}
+.y{background:var(--yl);padding:0 2px}
+.em{border:1.5px solid currentColor;padding:0 3px;font-weight:600}
+.cite{font-family:"Source Serif 4",Georgia,serif;font-size:14px;color:var(--soft)}
+.cite b{color:var(--ink);font-size:16px}
+.ev{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.6}
+kbd{font:600 14px/1 "Archivo",system-ui,sans-serif;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 7px;background:var(--pap);white-space:nowrap}
+/* nav */
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
+.brand{font-weight:800;font-stretch:115%;font-size:19px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
+.brand i{width:22px;height:22px;border-radius:5px;background:var(--cy);display:inline-grid;place-items:center;font-style:normal;color:#082a31;font-size:13px}
+nav .links{display:flex;flex-wrap:wrap;gap:4px 18px}
+nav .links a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
+nav .links a:hover{text-decoration:underline}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;border:2px solid var(--ink)}
+.btn.main{background:var(--ink);color:var(--bg)}
+.btn.main:hover{background:color-mix(in srgb,var(--ink) 80%,var(--cy))}
+.btn.alt:hover{background:var(--pap2)}
+.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
+nav .btn{min-height:40px;padding:8px 16px;font-size:15px}
+/* hero */
+.hero{padding-bottom:0}
+.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
+.hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.req{font-size:14px;color:var(--soft);margin-top:12px;width:100%}
+.stage{background:var(--cyf);margin-top:clamp(28px,4vw,48px);padding:clamp(24px,4vw,56px) max(5vw,16px) 0}
+.win{max-width:1100px;margin:0 auto;background:var(--pap);border-radius:14px 14px 0 0;box-shadow:0 -1px 0 rgba(0,0,0,.08),0 20px 50px rgba(0,40,50,.25);overflow:hidden;color:var(--ink)}
+.bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--pap2);font-size:13px;color:var(--soft)}
+.bar span{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bar span:nth-child(2){background:#febc2e}.bar span:nth-child(3){background:#28c840}
+.bar b{margin-left:10px;font-weight:600}
+.doc{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);min-height:440px}
+.side{border-right:1px solid var(--line);padding:18px 14px;font-size:13px;color:var(--soft);line-height:1.9}
+.side .p{color:var(--ink);font-weight:800}.side .h{padding-left:10px;font-weight:700;color:var(--ink)}.side .b{padding-left:20px}.side .t{padding-left:30px}
+.page{padding:28px clamp(18px,4vw,48px);opacity:.55}
+.page h4{font:800 18px/1.3 "Archivo",sans-serif;margin:0 0 4px}
+.pop{position:absolute;top:26px;left:50%;transform:translateX(-42%);width:min(560px,86%);background:var(--pap);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden}
+.q{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:17px}
+.q .caret{width:2px;height:20px;background:var(--ink);animation:blink 1s steps(1) infinite}
+.q kbd{margin-left:auto;font-size:12px}
+.res{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
+.res.on{background:color-mix(in srgb,var(--cy) 14%,var(--pap))}
+.res .tg{font-weight:800;font-size:15px;line-height:1.3}
+.res .mt{grid-column:1;font-size:13px;color:var(--soft)}
+.res .ins{grid-row:1/3;grid-column:2;align-self:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:7px 12px;border-radius:7px}
+.res .body{grid-column:1/3;font-family:"Source Serif 4",Georgia,serif;font-size:14px;line-height:1.55;margin-top:6px}
+.stat{padding:9px 16px;font-size:12px;color:var(--soft);background:var(--pap2)}
+.stat::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#28c840;margin-right:7px}
+.sample{text-align:center;font-size:13px;color:light-dark(#0a3b44,#cfeff5);padding:12px 0 14px}
+@keyframes blink{50%{opacity:0}}
+/* features as evidence cards */
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.card{border-top:3px solid var(--ink);padding-top:14px}
+.card h3{margin-bottom:6px}
+.card .cite{margin-bottom:8px}
+/* local */
+.local{background:var(--pap2)}
+.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-top:28px}
+.node{background:var(--pap);border:2px solid var(--ink);border-radius:12px;padding:18px;min-height:132px}
+.node.mid{background:var(--cy);color:#06262c;border-color:#06262c}
+.node b{display:block;font-size:18px;font-stretch:112%;margin-bottom:4px}
+.node small{font-size:14px;display:block;line-height:1.45}
+.arr{font-size:26px;font-weight:800;text-align:center}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;margin-top:32px}
+/* setup */
+.setup{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start;margin-top:28px}
+ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 16px;padding:18px 0;border-top:1px solid var(--line)}
+ol.steps li::before{content:counter(s);font:800 34px/1 "Archivo",sans-serif;font-stretch:115%;grid-row:1/4}
+ol.steps h3{margin-bottom:6px}
+ol.steps p{margin:0 0 6px}
+ol.steps .note{font-size:15px;color:var(--soft)}
+code{font:600 14px/1.4 ui-monospace,Menlo,monospace;background:var(--pap2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+.need{position:sticky;top:84px;border:2px solid var(--ink);border-radius:12px;padding:20px;background:var(--pap)}
+.need h3{margin-bottom:10px}
+.need ul{margin:0;padding-left:20px}
+.need li{margin-bottom:8px}
+.need .btn{margin-top:10px;width:100%;justify-content:center}
+/* keys */
+.keys{background:var(--cyf);color:light-dark(#06262c,#eaf9fc)}
+.keys .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;margin-top:24px}
+.keys table{width:100%;border-collapse:collapse}
+.keys td{padding:10px 0;border-top:1.5px solid color-mix(in srgb,currentColor 35%,transparent);vertical-align:top}
+.keys td:first-child{width:46%;padding-right:12px}
+.keys kbd{background:light-dark(#fff,#0d1114);color:var(--ink);border-color:color-mix(in srgb,currentColor 30%,transparent)}
+.keys h3{margin-bottom:6px}
+/* faq */
+details{border-top:1px solid var(--line);padding:4px 0}
+details:last-child{border-bottom:1px solid var(--line)}
+summary{cursor:pointer;font-weight:700;font-size:17px;padding:14px 0;min-height:44px;list-style-position:outside}
+details p,details ul{margin:0 0 14px;max-width:760px}
+.faq{max-width:900px}
+footer{border-top:3px solid var(--ink)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 56px}
+footer p{font-size:15px;color:var(--soft)}
+footer ul{list-style:none;margin:0;padding:0;line-height:2.1}
+@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup{grid-template-columns:minmax(0,1fr)}.need{position:static}.flow{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}}
+@media(max-width:760px){.hero .top,.two,.keys .cols,footer .wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}.doc{grid-template-columns:minmax(0,1fr);min-height:540px}.pop{left:4%;transform:none;width:92%}}
+@media(max-width:600px){nav .links{display:none}.grid{grid-template-columns:minmax(0,1fr)}.res .body{display:none}.res.on .body{display:block}ol.steps li{grid-template-columns:40px minmax(0,1fr)}ol.steps li::before{font-size:26px}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.q .caret{animation:none}}
+</style>
+</head>
+<body>
+
+<nav><div class="wrap">
+  <a class="brand" href="#top"><i>D</i>DebateCard AI</a>
+  <div class="links"><a href="#features">What it does</a><a href="#setup">Set up</a><a href="#keys">Shortcuts</a><a href="#help">Help</a></div>
+  <a class="btn main dl" href="#">Download</a>
+</div></nav>
+
+<header class="band hero" id="top">
+  <div class="wrap top">
+    <div>
+      <h1>Every card you own, one shortcut away.</h1>
+    </div>
+    <div>
+      <p class="lede">DebateCard AI reads all your <b>CardMirror</b> and <b>Word</b> debate files, lets you search them by what an argument says, and drops the full card into your speech doc with its tag, cite, underlining and highlights intact.</p>
+      <div class="acts">
+        <a class="btn main dl" href="#">Download for Mac</a>
+        <a class="btn alt" href="#setup">How to set it up</a>
+        <p class="req">Free. Runs on your own Mac, so your files never leave it. Needs Python 3 and CardMirror 1.5.0 or newer.</p>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="stage" aria-label="Picture of the DebateCard search popup open inside CardMirror">
+  <div class="win" aria-hidden="true">
+    <div class="bar"><span></span><span></span><span></span><b>CardMirror · 1AC Speech Doc</b></div>
+    <div class="doc">
+      <div class="side">
+        <div class="p">Pocket: 1AC</div>
+        <div class="h">Hat: Advantage 1</div>
+        <div class="b">Block: Warming</div>
+        <div class="t">Tipping points near</div>
+        <div class="t">Feedback loops</div>
+        <div class="h">Hat: Solvency</div>
+        <div class="b">Block: Grid</div>
+      </div>
+      <div class="page">
+        <h4>Warming is real and anthropogenic</h4>
+        <p class="cite"><b>Okafor 25</b> · Climate scientist, example cite</p>
+        <p class="ev"><span class="u">Observed warming since 1950 is</span> <span class="hl u">driven by human emissions</span>, and the trend <span class="u">shows no sign of slowing</span> under current policy ...</p>
+        <h4 style="margin-top:22px">Feedback loops make it worse</h4>
+        <p class="cite"><b>Lindqvist 24</b> · Earth systems researcher, example cite</p>
+      </div>
+      <div class="pop">
+        <div class="q">tipping points coming soon<span class="caret"></span><kbd>⌘⇧D</kbd></div>
+        <div class="res on">
+          <div class="tg">Tipping points are closer than models assumed</div>
+          <div class="mt">Marsh 25 · Climate Aff.cmir · 1AC › Advantage 1</div>
+          <div class="ins">Insert</div>
+          <div class="body"><span class="u">Several</span> <span class="hl u">major tipping elements could be crossed</span> <span class="u">within decades</span>, <span class="hl em">far sooner</span> than earlier estimates ...</div>
+        </div>
+        <div class="res">
+          <div class="tg">Ice sheet collapse triggers cascading tipping points</div>
+          <div class="mt">Harlow 24 · Warming Core.docx · Impacts</div>
+          <div class="ins">Insert</div>
+        </div>
+        <div class="res">
+          <div class="tg">No tipping points: warming is gradual</div>
+          <div class="mt">Brenner 23 · Neg vs Climate.cmir · Answers</div>
+          <div class="ins">Insert</div>
+        </div>
+        <div class="stat">Connected to DebateCard AI · 3 of 1,204 cards</div>
+      </div>
+    </div>
+  </div>
+  <p class="sample">Example cards and authors, for illustration.</p>
+</div>
+
+<section class="band" id="features"><div class="wrap">
+  <h2>What it does</h2>
+  <p class="lede">Built for debaters who have hundreds of files and no time to dig through them mid-round.</p>
+  <div class="grid">
+    <div class="card"><h3>Search by meaning, not exact words</h3><p class="cite"><b>Smart search</b> · tags first</p><p>Type what the card argues. It <span class="hl">finds cards that say the same thing</span> in different words, and checks tags first so the best match comes out on top.</p></div>
+    <div class="card"><h3>Reads CardMirror and Word files</h3><p class="cite"><b>.cmir and .docx</b> · Verbatim styles</p><p>Point it at your folders once. After that it <span class="hl">only re-reads files that changed</span>, so updating your library takes seconds.</p></div>
+    <div class="card"><h3>Cards land exactly as they were cut</h3><p class="cite"><b>Full formatting</b> · CardMirror 1.5.0+</p><p>Each insert is a real CardMirror card: <span class="hl">tag, cite, underline, emphasis boxes and highlights</span>, right where your cursor is.</p></div>
+    <div class="card"><h3>Search popup inside CardMirror</h3><p class="cite"><b><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd></b></p><p>Press the shortcut, type, and click Insert. The popup <span class="hl">stays open so you can add several cards</span> in a row.</p></div>
+    <div class="card"><h3>Browse pockets, hats and blocks</h3><p class="cite"><b><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd></b></p><p>See any file as an outline, search headings across every file, and <span class="hl">insert a whole block with everything under it</span>.</p></div>
+    <div class="card"><h3>New downloads import themselves</h3><p class="cite"><b>Downloads folder</b> · checked every few seconds</p><p>Download a file from your team and <span class="hl">its cards are searchable a few seconds later</span>. Plain Word files with no cards are ignored.</p></div>
+  </div>
+  <div class="two">
+    <div><h3>Copycat cards stay out of the way</h3><p>When several files hold the same card (same tag, mostly the same evidence), search shows one copy and tells you where the others are. Nothing is deleted, and you can turn it off in Settings.</p></div>
+    <div><h3>Empty tags are skipped</h3><p>Headings, plan texts and tags with no evidence under them are left out of search, so every result is a card you can actually read.</p></div>
+  </div>
+</div></section>
+
+<section class="band local" id="local"><div class="wrap">
+  <h2>It runs on your Mac, not on a website</h2>
+  <p class="lede">There is no account and no server. Each person downloads the app and runs it on their own computer, and CardMirror talks to it directly.</p>
+  <div class="flow">
+    <div class="node"><b>Your debate files</b><small>Folders you choose, plus your Downloads folder. They stay where they are.</small></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="node mid"><b>DebateCard AI</b><small>A small app on your Mac. It keeps a search index of your cards in your home folder and starts by itself when you log in.</small></div>
+    <div class="arr" aria-hidden="true">→</div>
+    <div class="node"><b>CardMirror</b><small>The DebateCard Search plugin opens the popups and inserts cards into your document.</small></div>
+  </div>
+  <p style="margin-top:18px;font-size:15px;color:var(--soft)">The internet is only needed on the first start, to install the app's parts and its search model.</p>
+</div></section>
+
+<section class="band" id="setup"><div class="wrap">
+  <h2>Set it up in about 15 minutes</h2>
+  <div class="setup">
+    <ol class="steps">
+      <li><h3>Install Python 3</h3><p>Download the macOS installer from <a href="https://www.python.org/downloads/">python.org/downloads</a> and run it.</p><p class="note">Do this before step 3. A Mac comes without a full Python, even if Terminal seems to have one.</p></li>
+      <li><h3>Download and unzip DebateCard AI</h3><p>Click <a class="dl" href="#">Download</a>, open the zip, and move the <code>DebateCardAI</code> folder somewhere it can stay, such as Documents.</p><p class="note">If you move the folder later, repeat step 5.</p></li>
+      <li><h3>Double-click "Start DebateCard AI"</h3><p>The first start sets everything up, which takes a few minutes. Then the app opens in Chrome (or your usual browser).</p><p class="note">If macOS says it can't verify the developer, open System Settings → Privacy &amp; Security, scroll down, click <b>Open Anyway</b>, and double-click the file again.</p></li>
+      <li><h3>Import your folders</h3><p>In the app's <b>Import</b> tab, add the folders that hold your debate files and click <b>Import</b>. You only do this once.</p></li>
+      <li><h3>Turn on auto-start</h3><p>Double-click <b>Turn ON auto-start</b> in the folder. From now on the app starts hidden every time you log in, so the CardMirror popups always work.</p><p class="note">"Turn OFF auto-start" undoes it. Double-click Start any time you want the app's page.</p></li>
+      <li><h3>Add the plugin to CardMirror</h3><p>Make sure CardMirror is version <b>1.5.0 or newer</b>. Then in CardMirror, go to Settings → Plugins and install from GitHub: <code>louisjacobson0225debate-pixel/debatecard-ai-cardmirror</code></p><p class="note">Or choose Load plugin from file and pick <code>plugin.js</code> in the app's "CardMirror plugin" folder. A plugin loaded from a file has to be loaded again each time CardMirror restarts.</p></li>
+      <li><h3>Insert your first card</h3><p>In CardMirror press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd>, search, and click <b>Insert</b>. CardMirror asks once whether to allow DebateCard AI: click <b>Always Allow</b>. The card goes in as soon as you allow it, so don't click Insert again.</p></li>
+      <li><h3>Allow Downloads access</h3><p>The first time a new file lands in Downloads, macOS asks whether <b>Terminal</b> may access your Downloads folder. Click <b>Allow</b> so new files import themselves.</p><p class="note">You can turn auto-import off, or watch other folders, in the app's Settings tab.</p></li>
+    </ol>
+    <aside class="need">
+      <h3>What you need</h3>
+      <ul>
+        <li>A Mac</li>
+        <li>Python 3 (free, step 1)</li>
+        <li>CardMirror 1.5.0 or newer</li>
+        <li>Internet for the first start</li>
+      </ul>
+      <a class="btn main dl" href="#">Download for Mac</a>
+      <p class="cite" style="margin:10px 0 0">Version Final 1.6 · plugin 1.3.0</p>
+    </aside>
+  </div>
+</div></section>
+
+<section class="band keys" id="keys"><div class="wrap">
+  <h2>Shortcuts</h2>
+  <div class="cols">
+    <div>
+      <h3>Search popup</h3>
+      <table><tbody>
+        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd></td><td>Open the search popup</td></tr>
+        <tr><td>Type</td><td>Results update as you type</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Search right away</td></tr>
+        <tr><td>Show card</td><td>Preview the whole card first</td></tr>
+        <tr><td>Insert</td><td>Put the card at your cursor</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Close</td></tr>
+      </tbody></table>
+    </div>
+    <div>
+      <h3>Browse popup</h3>
+      <table><tbody>
+        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd></td><td>Open the browse popup</td></tr>
+        <tr><td><kbd>Tab</kbd> or <kbd>⌘</kbd> <kbd>1</kbd>–<kbd>4</kbd></td><td>Switch All, Pockets, Hats, Blocks</td></tr>
+        <tr><td><kbd>Enter</kbd></td><td>Insert the item with everything under it</td></tr>
+        <tr><td><kbd>⇧</kbd> <kbd>Enter</kbd></td><td>Open that file in CardMirror</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>Back to the file list</td></tr>
+      </tbody></table>
+    </div>
+  </div>
+  <p style="margin-top:20px">Prefer other keys? Change them in CardMirror's keyboard settings.</p>
+</div></section>
+
+<section class="band" id="help"><div class="wrap faq">
+  <h2>If something isn't working</h2>
+  <details><summary>The popup says it can't reach DebateCard AI</summary><p>The app isn't running. Double-click <b>Start DebateCard AI</b>, or turn on auto-start (step 5) so it always runs after you log in. Quitting Terminal with ⌘Q stops the app.</p></details>
+  <details><summary>Cards go in without highlights, or the tag lands in the wrong place</summary><p>Your CardMirror is older than 1.5.0. Update CardMirror, then try again. Older versions can only receive the card's parts, not its formatting.</p></details>
+  <details><summary>CardMirror won't load the plugin</summary><p>An older copy is probably still loaded. In CardMirror, uninstall any "DebateCard AI" or "DebateCard Search" plugin, quit CardMirror with ⌘Q, reopen it, then install again.</p></details>
+  <details><summary>I updated DebateCard AI but still see the old version</summary><p>Check the version line at the top of the app's page. Double-clicking Start in the new folder stops any older copy and moves auto-start to the new folder. You can delete the old folder afterwards; your card index is kept.</p></details>
+  <details><summary>New downloads aren't showing up</summary><p>macOS may have blocked Terminal from your Downloads folder. Open System Settings → Privacy &amp; Security → Files and Folders, turn on Downloads for Terminal, then start DebateCard AI again. Only files with debate cards (tags) are imported.</p></details>
+  <details><summary>Where is my data kept?</summary><p>Only on your Mac, in a hidden folder called <code>.debatecard_ai</code> in your home folder. Your debate files are never changed.</p></details>
+</div></section>
+
+<footer class="band"><div class="wrap">
+  <div>
+    <h3 style="margin-bottom:8px">DebateCard AI</h3>
+    <p>Made by a debater, for debaters. Free to use.</p>
+    <p>DebateCard AI is an independent project and is not made by or affiliated with CardMirror.</p>
+  </div>
+  <ul>
+    <li><a class="dl" href="#">Download for Mac</a></li>
+    <li><a href="https://github.com/louisjacobson0225debate-pixel/debatecard-ai-cardmirror">Plugin on GitHub</a></li>
+    <li><a href="https://github.com/ant981228/cardmirror">CardMirror</a></li>
+    <li><a href="https://www.python.org/downloads/">Python downloads</a></li>
+  </ul>
+</div></footer>
+
+<script>
+{
+  const DOWNLOAD = "https://github.com/louisjacobson0225debate-pixel/debatecard-ai-cardmirror/releases/latest/download/DebateCardAI.zip";
+  for (const a of document.querySelectorAll("a.dl")) a.href = DOWNLOAD;
+}
+</script>
+</body>
+</html>
