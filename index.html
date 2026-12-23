@@ -3,319 +3,721 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>DebateCard AI</title>
-<meta name="claude:search" content="A one-page website for DebateCard AI, a free Mac app that searches your debate files and inserts full evidence cards into CardMirror. It shows a mock CardMirror window with the search popup, lists features, setup steps, keyboard shortcuts and troubleshooting. Styled like a highlighted debate evidence card in black, white and highlighter cyan.">
-<meta name="description" content="Search every debate file on your Mac and drop full, formatted cards into CardMirror with one shortcut. Free, runs on your own computer.">
+<title>Skep</title>
+<meta name="claude:search" content="Website for Skep, a free Mac app for debaters that searches your own evidence, cuts cards and inserts them into CardMirror. The site also has free in-browser debate tools: a speech and prep timer, a flow sheet, a break calculator, guides, a glossary and this season's topics. Calm off-white search-engine style with a pill search bar, serif headings and periwinkle accents. The top menu mirrors the app: Card Search, Card Bank, Card Cutter, Topic Vault, Debater Search, Judges and Settings.">
+<meta name="description" content="Skep is a free Mac app for debaters: search every card you own, cut cards from any web page and drop them into CardMirror. Plus a free timer, flow, break calculator, guides and glossary.">
+<meta name="theme-color" content="#f8f8f5">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@100..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Lato:wght@400;700;900&family=Playfair+Display:ital,wght@0,400;0,600;1,400&display=swap" rel="stylesheet">
 <style>
-/* VOICE everyday tool for debaters, confident and clear
-   IDEA the page is cut like a debate evidence card: bold tag, small cite, underlined body, cyan highlighter
-   PICTURE a CardMirror-style document window with the Cmd+Shift+D search popup open over it
-   COLOUR white paper, black ink, highlighter cyan as the big field, yellow highlight as second marker
-   TYPE Archivo wide 800 for tags and titles, Source Serif 4 for evidence text
-   LAYOUT title and download across the top, the window full width beneath on a cyan field; phone stacks title, window, buttons */
-:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1114);--ink:light-dark(#111416,#eef3f5);--soft:light-dark(#5a6268,#a3adb3);--line:light-dark(#d9dee1,#2a3237);--cy:#2fd8f5;--cyf:light-dark(#2fd8f5,#0b5866);--hl:light-dark(#7ee9fb,#1b7f91);--yl:light-dark(#fff27a,#7a6d12);--pap:light-dark(#ffffff,#151b1f);--pap2:light-dark(#f4f7f8,#1b2328)}
+/* VOICE quiet, confident search-engine calm, like a well-kept reference desk
+   IDEA laid out like a debate search engine's home page: one big serif line, one pill search box, chips, then plain sections
+   PICTURE the hero itself: the headline with an italic periwinkle half, the pill search box and topic chips; tools are their own pictures
+   COLOUR warm off-white paper, warm black ink, periwinkle brand, highlighter yellow and blue for marked text
+   TYPE Playfair Display for headlines, Lato for everything else
+   LAYOUT centred hero over everything; below, left-aligned sections in a 1080px column; phone stacks, nav folds into a menu */
+:root{color-scheme:light dark;--bg:light-dark(#f8f8f5,#1b1b1c);--card:light-dark(#ffffff,#242123);--ink:light-dark(#23211e,#f1efe8);--soft:light-dark(#504c45,#c9c6bd);--mute:light-dark(#625e57,#a19e96);--line:light-dark(#d7d7d1,#2e2e2e);--acc:light-dark(#ecece7,#2a2728);--brand:light-dark(#9eb1e8,#bcc3ee);--brandh:light-dark(#8aa1e3,#d0d5f6);--bink:light-dark(#5d72c4,#bcc3ee);--focus:light-dark(#4353b3,#bcc3ee);--hy:light-dark(#ffeb70,#6e6214);--hb:light-dark(#88c9ff,#24557e)}
 :root[data-theme=light]{color-scheme:light}
 :root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html{scroll-padding-top:72px;scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Archivo",system-ui,-apple-system,sans-serif;overflow-x:clip}
+html{scroll-padding-top:72px}
+input[type=range]{accent-color:var(--bink)}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "Lato",system-ui,-apple-system,sans-serif;overflow-x:clip}
 a{color:inherit}
-h1,h2,h3{font-stretch:112%;font-weight:800;letter-spacing:-.02em;line-height:1.05;text-wrap:balance;margin:0}
-h1{font-size:clamp(40px,6vw,68px)}
-h2{font-size:clamp(30px,4vw,44px);margin-bottom:12px}
-h3{font-size:19px;line-height:1.25}
+h1,h2,h3{margin:0;font-weight:400;line-height:1.08;letter-spacing:-.015em;text-wrap:balance}
+h1,h2{font-family:"Playfair Display",Georgia,serif}
+h1{font-size:clamp(42px,7vw,76px)}
+h2{font-size:clamp(30px,4vw,42px);margin-bottom:14px}
+h3{font-size:18px;font-weight:700;line-height:1.3}
+h1 em,h2 em{color:var(--bink)}
 p{margin:0 0 12px}
-.band{padding:clamp(36px,5vw,72px) max(5vw,16px)}
-.wrap{max-width:1240px;margin:0 auto}
-.lede{font-size:clamp(17px,1.6vw,20px);max-width:640px;color:var(--ink)}
-.u{text-decoration:underline;text-underline-offset:3px;text-decoration-thickness:1.5px}
-.hl{background:var(--hl);box-decoration-break:clone;-webkit-box-decoration-break:clone;padding:0 2px}
-.y{background:var(--yl);padding:0 2px}
-.em{border:1.5px solid currentColor;padding:0 3px;font-weight:600}
-.cite{font-family:"Source Serif 4",Georgia,serif;font-size:14px;color:var(--soft)}
-.cite b{color:var(--ink);font-size:16px}
-.ev{font-family:"Source Serif 4",Georgia,serif;font-size:17px;line-height:1.6}
-kbd{font:600 14px/1 "Archivo",system-ui,sans-serif;border:1.5px solid var(--line);border-bottom-width:3px;border-radius:6px;padding:3px 7px;background:var(--pap);white-space:nowrap}
+.wrap{max-width:1080px;margin:0 auto;padding:0 max(4vw,16px)}
+.sec{padding:clamp(40px,6vw,80px) 0;border-top:1px solid var(--line)}
+.lede{font-size:18px;color:var(--soft);max-width:700px}
+.mute{color:var(--mute);font-size:14px}
+kbd{font:700 13px/1 "Lato",sans-serif;border:1px solid var(--line);border-bottom-width:2px;border-radius:6px;padding:3px 6px;background:var(--card);white-space:nowrap}
+code{font:13px/1.4 ui-monospace,Menlo,monospace;background:var(--acc);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
+mark{background:var(--hy);color:inherit;padding:0 2px}
+mark.b{background:var(--hb)}
+.u{text-decoration:underline;text-underline-offset:3px}
+a:focus-visible,button:focus-visible,summary:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
 /* nav */
-nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
-nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:6px 22px;padding:12px max(5vw,16px)}
-.brand{font-weight:800;font-stretch:115%;font-size:19px;text-decoration:none;margin-right:auto;display:flex;align-items:center;gap:8px}
-.brand i{width:22px;height:22px;border-radius:5px;background:var(--cy);display:inline-grid;place-items:center;font-style:normal;color:#082a31;font-size:13px}
-nav .links{display:flex;flex-wrap:wrap;gap:4px 18px}
-nav .links a{text-decoration:none;font-weight:600;font-size:15px;padding:8px 0}
-nav .links a:hover{text-decoration:underline}
-.btn{display:inline-flex;align-items:center;gap:8px;min-height:48px;padding:12px 22px;border-radius:10px;font-weight:700;font-size:17px;text-decoration:none;border:2px solid var(--ink)}
-.btn.main{background:var(--ink);color:var(--bg)}
-.btn.main:hover{background:color-mix(in srgb,var(--ink) 80%,var(--cy))}
-.btn.alt:hover{background:var(--pap2)}
-.btn:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--cy);outline-offset:3px}
-nav .btn{min-height:40px;padding:8px 16px;font-size:15px}
+header{position:sticky;top:0;z-index:20;background:color-mix(in srgb,var(--bg) 94%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.nav{display:flex;align-items:center;gap:6px;max-width:1280px;margin:0 auto;padding:10px max(3vw,16px)}
+.logo{display:flex;align-items:center;gap:8px;font:600 22px/1 "Playfair Display",Georgia,serif;text-decoration:none;margin-right:16px}
+.logo svg{width:24px;height:24px}
+.links{display:flex;align-items:center;gap:2px;flex:1}
+.links>a,.dd>summary{font-size:14px;padding:8px 12px;border-radius:999px;text-decoration:none;cursor:pointer;list-style:none;white-space:nowrap;color:var(--soft)}
+.dd>summary::-webkit-details-marker{display:none}
+.dd>summary::after{content:"";display:inline-block;width:6px;height:6px;border-right:1.5px solid currentColor;border-bottom:1.5px solid currentColor;transform:rotate(45deg) translate(-2px,-2px);margin-left:7px}
+.links>a:hover,.dd>summary:hover{background:var(--acc);color:var(--ink)}
+.links>a.on{background:color-mix(in srgb,var(--brand) 30%,transparent);color:var(--ink)}
+.dd{position:relative}
+.menu{position:absolute;top:calc(100% + 8px);left:0;width:330px;background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:0 14px 40px rgba(0,0,0,.12);padding:8px}
+.menu a{display:block;padding:9px 12px;border-radius:10px;text-decoration:none}
+.menu a:hover{background:var(--acc)}
+.menu b{display:block;font-size:14px}
+.menu span{display:block;font-size:13px;color:var(--mute);line-height:1.4}
+.pill{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:40px;padding:8px 18px;border-radius:999px;border:1px solid var(--line);background:var(--card);text-decoration:none;font-weight:700;font-size:14px;white-space:nowrap;cursor:pointer;color:var(--ink);font-family:inherit}
+.pill:hover{background:var(--acc)}
+.pill.br{background:var(--brand);border-color:var(--brand);color:#17181f}
+.pill.br:hover{background:var(--brandh)}
+.pill.big{min-height:48px;padding:12px 24px;font-size:16px}
+.mnav{display:none;margin-left:auto}
+.mnav>summary{list-style:none}
+.mnav>summary::-webkit-details-marker{display:none}
+.mnav .menu{left:auto;right:0;width:min(330px,calc(100vw - 32px));max-height:75vh;overflow:auto}
+.mnav .menu i{display:block;font-style:normal;font-size:12px;color:var(--mute);padding:10px 12px 2px}
 /* hero */
-.hero{padding-bottom:0}
-.hero .top{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:24px 48px;align-items:end}
-.hero .acts{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
-.req{font-size:14px;color:var(--soft);margin-top:12px;width:100%}
-.stage{background:var(--cyf);margin-top:clamp(28px,4vw,48px);padding:clamp(24px,4vw,56px) max(5vw,16px) 0}
-.win{max-width:1100px;margin:0 auto;background:var(--pap);border-radius:14px 14px 0 0;box-shadow:0 -1px 0 rgba(0,0,0,.08),0 20px 50px rgba(0,40,50,.25);overflow:hidden;color:var(--ink)}
-.bar{display:flex;align-items:center;gap:8px;padding:12px 16px;border-bottom:1px solid var(--line);background:var(--pap2);font-size:13px;color:var(--soft)}
-.bar span{width:12px;height:12px;border-radius:50%;background:#ff5f57}.bar span:nth-child(2){background:#febc2e}.bar span:nth-child(3){background:#28c840}
-.bar b{margin-left:10px;font-weight:600}
-.doc{position:relative;display:grid;grid-template-columns:200px minmax(0,1fr);min-height:440px}
-.side{border-right:1px solid var(--line);padding:18px 14px;font-size:13px;color:var(--soft);line-height:1.9}
-.side .p{color:var(--ink);font-weight:800}.side .h{padding-left:10px;font-weight:700;color:var(--ink)}.side .b{padding-left:20px}.side .t{padding-left:30px}
-.page{padding:28px clamp(18px,4vw,48px);opacity:.55}
-.page h4{font:800 18px/1.3 "Archivo",sans-serif;margin:0 0 4px}
-.pop{position:absolute;top:26px;left:50%;transform:translateX(-42%);width:min(560px,86%);background:var(--pap);border:1px solid var(--line);border-radius:12px;box-shadow:0 24px 60px rgba(0,0,0,.28);overflow:hidden}
-.q{display:flex;align-items:center;gap:10px;padding:14px 16px;border-bottom:1px solid var(--line);font-size:17px}
-.q .caret{width:2px;height:20px;background:var(--ink);animation:blink 1s steps(1) infinite}
-.q kbd{margin-left:auto;font-size:12px}
-.res{padding:12px 16px;border-bottom:1px solid var(--line);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 14px;align-items:start}
-.res.on{background:color-mix(in srgb,var(--cy) 14%,var(--pap))}
-.res .tg{font-weight:800;font-size:15px;line-height:1.3}
-.res .mt{grid-column:1;font-size:13px;color:var(--soft)}
-.res .ins{grid-row:1/3;grid-column:2;align-self:center;background:var(--ink);color:var(--bg);font-weight:700;font-size:13px;padding:7px 12px;border-radius:7px}
-.res .body{grid-column:1/3;font-family:"Source Serif 4",Georgia,serif;font-size:14px;line-height:1.55;margin-top:6px}
-.stat{padding:9px 16px;font-size:12px;color:var(--soft);background:var(--pap2)}
-.stat::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:#28c840;margin-right:7px}
-.sample{text-align:center;font-size:13px;color:light-dark(#0a3b44,#cfeff5);padding:12px 0 14px}
-@keyframes blink{50%{opacity:0}}
-/* features as evidence cards */
-.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
-.card{border-top:3px solid var(--ink);padding-top:14px}
-.card h3{margin-bottom:6px}
-.card .cite{margin-bottom:8px}
-/* local */
-.local{background:var(--pap2)}
-.flow{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1.2fr) auto minmax(0,1fr);gap:14px;align-items:center;margin-top:28px}
-.node{background:var(--pap);border:2px solid var(--ink);border-radius:12px;padding:18px;min-height:132px}
-.node.mid{background:var(--cy);color:#06262c;border-color:#06262c}
-.node b{display:block;font-size:18px;font-stretch:112%;margin-bottom:4px}
-.node small{font-size:14px;display:block;line-height:1.45}
-.arr{font-size:26px;font-weight:800;text-align:center}
-.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px 56px;margin-top:32px}
-/* setup */
-.setup{display:grid;grid-template-columns:minmax(0,1fr) 320px;gap:40px;align-items:start;margin-top:28px}
-ol.steps{list-style:none;margin:0;padding:0;counter-reset:s}
-ol.steps li{counter-increment:s;display:grid;grid-template-columns:56px minmax(0,1fr);gap:0 16px;padding:18px 0;border-top:1px solid var(--line)}
-ol.steps li::before{content:counter(s);font:800 34px/1 "Archivo",sans-serif;font-stretch:115%;grid-row:1/4}
-ol.steps h3{margin-bottom:6px}
-ol.steps p{margin:0 0 6px}
-ol.steps .note{font-size:15px;color:var(--soft)}
-code{font:600 14px/1.4 ui-monospace,Menlo,monospace;background:var(--pap2);border:1px solid var(--line);border-radius:5px;padding:1px 5px;overflow-wrap:anywhere}
-.need{position:sticky;top:84px;border:2px solid var(--ink);border-radius:12px;padding:20px;background:var(--pap)}
-.need h3{margin-bottom:10px}
-.need ul{margin:0;padding-left:20px}
-.need li{margin-bottom:8px}
-.need .btn{margin-top:10px;width:100%;justify-content:center}
-/* keys */
-.keys{background:var(--cyf);color:light-dark(#06262c,#eaf9fc)}
-.keys .cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px 56px;margin-top:24px}
-.keys table{width:100%;border-collapse:collapse}
-.keys td{padding:10px 0;border-top:1.5px solid color-mix(in srgb,currentColor 35%,transparent);vertical-align:top}
-.keys td:first-child{width:46%;padding-right:12px}
-.keys kbd{background:light-dark(#fff,#0d1114);color:var(--ink);border-color:color-mix(in srgb,currentColor 30%,transparent)}
-.keys h3{margin-bottom:6px}
-/* faq */
-details{border-top:1px solid var(--line);padding:4px 0}
-details:last-child{border-bottom:1px solid var(--line)}
-summary{cursor:pointer;font-weight:700;font-size:17px;padding:14px 0;min-height:44px;list-style-position:outside}
-details p,details ul{margin:0 0 14px;max-width:760px}
-.faq{max-width:900px}
-footer{border-top:3px solid var(--ink)}
-footer .wrap{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:24px 56px}
-footer p{font-size:15px;color:var(--soft)}
-footer ul{list-style:none;margin:0;padding:0;line-height:2.1}
-@media(max-width:900px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.setup{grid-template-columns:minmax(0,1fr)}.need{position:static}.flow{grid-template-columns:minmax(0,1fr)}.arr{transform:rotate(90deg)}}
-@media(max-width:760px){.hero .top,.two,.keys .cols,footer .wrap{grid-template-columns:minmax(0,1fr)}.side{display:none}.doc{grid-template-columns:minmax(0,1fr);min-height:540px}.pop{left:4%;transform:none;width:92%}}
-@media(max-width:600px){nav .links{display:none}.grid{grid-template-columns:minmax(0,1fr)}.res .body{display:none}.res.on .body{display:block}ol.steps li{grid-template-columns:40px minmax(0,1fr)}ol.steps li::before{font-size:26px}}
-@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}.q .caret{animation:none}}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+.hero{min-height:min(46svh,440px);display:grid;place-items:center;text-align:center;padding-top:56px;padding-bottom:64px}
+.hero h1{margin-bottom:16px}
+.hero .sub{color:var(--soft);font-size:17px;margin-bottom:26px}
+.sbox{position:relative;max-width:800px;margin:0 auto;text-align:left}
+.sbar{display:flex;align-items:center;gap:10px;background:color-mix(in srgb,var(--acc) 55%,var(--card));border:1px solid var(--line);border-radius:999px;padding:6px 6px 6px 18px}
+.sbar svg{flex:none;width:18px;height:18px;color:var(--mute)}
+.sbar input{flex:1;border:0;background:transparent;font:16px "Lato",sans-serif;color:var(--ink);padding:10px 0;outline:none}
+.sbar:focus-within{border-color:var(--focus)}
+.results{position:absolute;top:calc(100% + 6px);left:0;right:0;background:var(--card);border:1px solid var(--line);border-radius:16px;box-shadow:0 14px 40px rgba(0,0,0,.12);padding:6px;z-index:5}
+.results a{display:flex;justify-content:space-between;gap:12px;padding:10px 14px;border-radius:10px;text-decoration:none}
+.results a:hover,.results a.sel{background:var(--acc)}
+.results small{color:var(--mute);white-space:nowrap}
+.chips{display:flex;flex-wrap:wrap;gap:6px 6px;align-items:center;margin-top:14px;font-size:13px;color:var(--mute)}
+.chip{display:inline-flex;align-items:center;gap:6px;min-height:32px;padding:4px 12px;border-radius:999px;background:var(--acc);border:1px solid transparent;font:700 13px "Lato",sans-serif;color:var(--ink);text-decoration:none;cursor:pointer}
+.chip small{font-weight:400;color:var(--mute)}
+.chip.o{background:transparent;border-color:var(--line)}
+.chip.o[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#17181f}
+.chip:hover{border-color:var(--mute)}
+/* blocks */
+.call{display:flex;flex-wrap:wrap;gap:12px 24px;align-items:center;justify-content:space-between;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:20px 24px;margin-top:-24px}
+.call p{margin:0;max-width:640px}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:20px;margin-top:28px}
+.stat{border-top:1px solid var(--ink);padding-top:12px}
+.stat b{display:block;font:400 clamp(34px,4.5vw,48px)/1.05 "Playfair Display",Georgia,serif}
+.stat span{font-size:14px;color:var(--mute)}
+.topics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.tcard{display:block;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px 20px;text-decoration:none}
+.tcard small{font-size:13px;color:var(--mute)}
+.tcard b{display:block;font:400 22px/1.2 "Playfair Display",Georgia,serif;margin-top:4px}
+.tiers{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px;margin-top:24px}
+.tier{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.tier.hi{border-color:var(--brand);box-shadow:0 0 0 1px var(--brand)}
+.tier h3{margin-bottom:2px}
+.tier .price{font:400 30px/1.1 "Playfair Display",Georgia,serif;margin:8px 0 10px}
+.tier ul{margin:0;padding-left:18px;color:var(--soft)}
+.tier li{margin-bottom:5px}
+.feat{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:24px}
+.feat>div{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px 22px}
+.feat h3{margin-bottom:6px}
+.feat p{color:var(--soft);margin:0}
+.head{display:flex;flex-wrap:wrap;gap:8px 20px;align-items:baseline;justify-content:space-between}
+.head a{font-size:15px}
+/* pages */
+.view[hidden]{display:none}
+.page{padding-top:clamp(36px,5vw,64px);padding-bottom:72px}
+.page h1{font-size:clamp(36px,5vw,54px);margin-bottom:12px}
+.crumb{font-size:14px;color:var(--mute);margin-bottom:12px}
+.crumb a{color:var(--mute)}
+.prose{max-width:720px}
+.prose h2{font-size:28px;margin:34px 0 10px}
+.prose ol,.prose ul{padding-left:22px}
+.prose li{margin-bottom:8px}
+.ex{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:16px 0;font-family:Georgia,serif;font-size:15px;line-height:1.65}
+.ex .t{font:900 16px/1.35 "Lato",sans-serif;margin-bottom:4px}
+.ex .c{font-size:14px;color:var(--mute);margin-bottom:8px}
+.ex .c b{color:var(--ink)}
+.steps{list-style:none;padding:0;margin:20px 0 0;counter-reset:s;max-width:760px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:44px minmax(0,1fr);padding:16px 0;border-top:1px solid var(--line)}
+.steps li::before{content:counter(s);font:400 28px/1 "Playfair Display",Georgia,serif;color:var(--bink);grid-row:1/4}
+.steps h3{margin-bottom:4px}
+.steps p{margin:0 0 4px;color:var(--soft)}
+.gl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 40px;margin-top:20px}
+.gl div{padding:12px 0;border-top:1px solid var(--line);break-inside:avoid}
+.gl dt{font-weight:900}
+.gl dd{margin:2px 0 0;color:var(--soft)}
+.filter{width:100%;max-width:420px;font:16px "Lato",sans-serif;padding:12px 16px;border:1px solid var(--line);border-radius:999px;background:var(--card);color:var(--ink)}
+details.q{border-top:1px solid var(--line)}
+details.q:last-of-type{border-bottom:1px solid var(--line)}
+details.q summary{cursor:pointer;font-weight:700;padding:14px 0;min-height:44px}
+details.q p{color:var(--soft);max-width:720px}
+.log{border-left:2px solid var(--brand);padding-left:20px;margin:20px 0;max-width:760px}
+.log h3{margin-bottom:6px}
+.log ul{margin:0;padding-left:18px;color:var(--soft)}
+/* tools */
+.tool{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:20px;margin-top:20px;align-items:start}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:22px}
+.clock{font:400 clamp(72px,13vw,140px)/1 "Playfair Display",Georgia,serif;text-align:center;font-variant-numeric:tabular-nums;margin:6px 0 4px}
+.clock.low{color:#c2410c}
+.clock.zero{color:#dc2626}
+.now{text-align:center;color:var(--mute);margin-bottom:16px}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.sp{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.sp button{display:flex;justify-content:space-between;gap:8px;min-height:44px;padding:8px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink);font:14px "Lato",sans-serif;cursor:pointer;text-align:left}
+.sp button[aria-pressed=true]{background:var(--brand);border-color:var(--brand);color:#17181f;font-weight:700}
+.sp small{white-space:nowrap;opacity:.8}
+.preps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.prep{border:1px solid var(--line);border-radius:12px;padding:12px;text-align:center;cursor:pointer;background:var(--bg);color:var(--ink);font:inherit}
+.prep b{display:block;font:400 34px/1.1 "Playfair Display",Georgia,serif;font-variant-numeric:tabular-nums}
+.prep[aria-pressed=true]{border-color:var(--brand);box-shadow:0 0 0 2px var(--brand)}
+label.f{display:block;font-size:14px;font-weight:700;margin-bottom:12px}
+label.f input,label.f select{display:block;width:100%;margin-top:4px;font:16px "Lato",sans-serif;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:var(--bg);color:var(--ink)}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 12px}
+.odds{font:400 clamp(60px,10vw,110px)/1 "Playfair Display",Georgia,serif;color:var(--bink)}
+.bars{margin-top:16px}
+.bar{display:grid;grid-template-columns:76px minmax(0,1fr) 56px;gap:10px;align-items:center;font-size:14px;margin-bottom:6px}
+.bar i{display:block;height:18px;border-radius:4px;background:var(--acc)}
+.bar i.ok{background:var(--brand)}
+.bar span:last-child{text-align:right;font-variant-numeric:tabular-nums}
+.flowwrap{overflow-x:auto;margin-top:16px;border:1px solid var(--line);border-radius:14px;background:var(--card)}
+.flow{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(190px,1fr);min-height:520px}
+.flow div{border-right:1px solid var(--line);display:flex;flex-direction:column}
+.flow div:last-child{border-right:0}
+.flow b{font-size:13px;padding:10px 12px;border-bottom:1px solid var(--line);background:var(--acc)}
+.flow div:nth-child(odd) b{background:color-mix(in srgb,var(--brand) 22%,var(--card))}
+.flow textarea{flex:1;border:0;resize:none;background:transparent;color:var(--ink);font:14px/1.5 "Lato",sans-serif;padding:10px 12px;min-height:480px}
+.bar2{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.bar2 select{font:15px "Lato",sans-serif;padding:9px 12px;border-radius:999px;border:1px solid var(--line);background:var(--card);color:var(--ink);min-height:40px}
+.confirm{display:inline-flex;gap:8px;align-items:center;font-size:14px}
+/* footer */
+footer{border-top:1px solid var(--line);padding:48px 0 32px;margin-top:0}
+.fgrid{display:grid;grid-template-columns:minmax(0,1.6fr) repeat(3,minmax(0,1fr));gap:24px 32px}
+.fgrid h3{font-size:14px;margin-bottom:8px}
+.fgrid ul{list-style:none;margin:0;padding:0;line-height:2}
+.fgrid a{text-decoration:none;color:var(--soft);font-size:14px}
+.fgrid a:hover{text-decoration:underline}
+.legal{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:32px;font-size:13px;color:var(--mute)}
+@media(max-width:1000px){.links{display:none}.mnav{display:block}.dlnav{display:none}}
+@media(max-width:820px){.topics,.tiers{grid-template-columns:minmax(0,1fr)}.tool{grid-template-columns:minmax(0,1fr)}.fgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.fgrid>div:first-child{grid-column:1/-1}}
+@media(max-width:600px){.stats,.feat,.gl{grid-template-columns:minmax(0,1fr)}.hero{min-height:0;padding-top:40px;padding-bottom:56px}.call{margin-top:0}.fgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.sbar .pill{padding:8px 14px}}
 </style>
 </head>
 <body>
 
-<nav><div class="wrap">
-  <a class="brand" href="#top"><i>D</i>DebateCard AI</a>
-  <div class="links"><a href="#features">What it does</a><a href="#setup">Set up</a><a href="#keys">Shortcuts</a><a href="#help">Help</a></div>
-  <a class="btn main dl" href="#">Download</a>
-</div></nav>
-
-<header class="band hero" id="top">
-  <div class="wrap top">
-    <div>
-      <h1>Every card you own, one shortcut away.</h1>
+<header>
+  <nav class="nav" aria-label="Main">
+    <a class="logo" href="#"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="15" height="17" rx="2.5" fill="none" stroke="currentColor" stroke-width="1.6"/><rect x="6" y="8" width="9" height="2.2" rx="1" fill="var(--brand)"/><path d="M6 13h9M6 16h6" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><circle cx="18" cy="17" r="3.6" fill="var(--bg)" stroke="currentColor" stroke-width="1.6"/><path d="M20.6 19.6l2 2" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Skep</a>
+    <div class="links">
+      <a href="#card-search" data-nav="card-search">Card Search</a>
+      <a href="#card-bank" data-nav="card-bank">Card Bank</a>
+      <a href="#card-cutter" data-nav="card-cutter">Card Cutter</a>
+      <a href="#topic-vault" data-nav="topic-vault">Topic Vault</a>
+      <a href="#debater-search" data-nav="debater-search">Scouting</a>
+      <a href="#judges" data-nav="judges">Judges</a>
+      <a href="#settings" data-nav="settings">Settings</a>
     </div>
-    <div>
-      <p class="lede">DebateCard AI reads all your <b>CardMirror</b> and <b>Word</b> debate files, lets you search them by what an argument says, and drops the full card into your speech doc with its tag, cite, underlining and highlights intact.</p>
-      <div class="acts">
-        <a class="btn main dl" href="#">Download for Mac</a>
-        <a class="btn alt" href="#setup">How to set it up</a>
-        <p class="req">Free. Runs on your own Mac, so your files never leave it. Needs Python 3 and CardMirror 1.5.0 or newer.</p>
-      </div>
-    </div>
-  </div>
+    <a class="pill br dlnav dl" href="#">Download · free</a>
+    <details class="dd mnav"><summary class="pill">Menu</summary><div class="menu">
+      <a href="#"><b>Home</b></a>
+      <a href="#card-search"><b>Card Search</b></a>
+      <a href="#card-bank"><b>Card Bank</b></a>
+      <a href="#card-cutter"><b>Card Cutter</b></a>
+      <a href="#topic-vault"><b>Topic Vault</b></a>
+      <a href="#debater-search"><b>Scouting</b></a>
+      <a href="#judges"><b>Judges</b></a>
+      <a href="#settings"><b>Settings</b></a>
+      <i>More</i><a href="#get-skep"><b>How to download</b></a><a href="#timer"><b>Timer</b></a><a href="#flow"><b>Flow</b></a><a href="#guides"><b>Guides</b></a><a href="#help"><b>Help</b></a><a class="dl" href="#"><b>Download for Mac</b></a>
+    </div></details>
+  </nav>
 </header>
 
-<div class="stage" aria-label="Picture of the DebateCard search popup open inside CardMirror">
-  <div class="win" aria-hidden="true">
-    <div class="bar"><span></span><span></span><span></span><b>CardMirror · 1AC Speech Doc</b></div>
-    <div class="doc">
-      <div class="side">
-        <div class="p">Pocket: 1AC</div>
-        <div class="h">Hat: Advantage 1</div>
-        <div class="b">Block: Warming</div>
-        <div class="t">Tipping points near</div>
-        <div class="t">Feedback loops</div>
-        <div class="h">Hat: Solvency</div>
-        <div class="b">Block: Grid</div>
-      </div>
-      <div class="page">
-        <h4>Warming is real and anthropogenic</h4>
-        <p class="cite"><b>Okafor 25</b> · Climate scientist, example cite</p>
-        <p class="ev"><span class="u">Observed warming since 1950 is</span> <span class="hl u">driven by human emissions</span>, and the trend <span class="u">shows no sign of slowing</span> under current policy ...</p>
-        <h4 style="margin-top:22px">Feedback loops make it worse</h4>
-        <p class="cite"><b>Lindqvist 24</b> · Earth systems researcher, example cite</p>
-      </div>
-      <div class="pop">
-        <div class="q">tipping points coming soon<span class="caret"></span><kbd>⌘⇧D</kbd></div>
-        <div class="res on">
-          <div class="tg">Tipping points are closer than models assumed</div>
-          <div class="mt">Marsh 25 · Climate Aff.cmir · 1AC › Advantage 1</div>
-          <div class="ins">Insert</div>
-          <div class="body"><span class="u">Several</span> <span class="hl u">major tipping elements could be crossed</span> <span class="u">within decades</span>, <span class="hl em">far sooner</span> than earlier estimates ...</div>
+<main id="main">
+
+<!-- HOME -->
+<section class="view" id="v-home">
+  <div class="wrap hero">
+    <div style="width:100%">
+      <h1 class="vh">Skep</h1>
+      <div class="sbox">
+        <form class="sbar" id="sform" role="search">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
+          <input id="sq" type="search" autocomplete="off" placeholder="Try: timer, cut cards, kritik" aria-label="Search this site">
+          <button class="pill br" type="submit">Search →</button>
+        </form>
+        <div class="results" id="sres" hidden></div>
+        <div class="chips"><span>This season:</span>
+          <a class="chip" href="#topics"><small>PF</small>NATO and the TPNW</a>
+          <a class="chip" href="#topics"><small>LD</small>De-extinction</a>
+          <a class="chip" href="#topics"><small>Policy</small>National health insurance</a>
         </div>
-        <div class="res">
-          <div class="tg">Ice sheet collapse triggers cascading tipping points</div>
-          <div class="mt">Harlow 24 · Warming Core.docx · Impacts</div>
-          <div class="ins">Insert</div>
-        </div>
-        <div class="res">
-          <div class="tg">No tipping points: warming is gradual</div>
-          <div class="mt">Brenner 23 · Neg vs Climate.cmir · Answers</div>
-          <div class="ins">Insert</div>
-        </div>
-        <div class="stat">Connected to DebateCard AI · 3 of 1,204 cards</div>
+        <div class="chips" id="idebate"><span>I debate:</span></div>
       </div>
     </div>
   </div>
-  <p class="sample">Example cards and authors, for illustration.</p>
-</div>
 
-<section class="band" id="features"><div class="wrap">
-  <h2>What it does</h2>
-  <p class="lede">Built for debaters who have hundreds of files and no time to dig through them mid-round.</p>
-  <div class="grid">
-    <div class="card"><h3>Search by meaning, not exact words</h3><p class="cite"><b>Smart search</b> · tags first</p><p>Type what the card argues. It <span class="hl">finds cards that say the same thing</span> in different words, and checks tags first so the best match comes out on top.</p></div>
-    <div class="card"><h3>Reads CardMirror and Word files</h3><p class="cite"><b>.cmir and .docx</b> · Verbatim styles</p><p>Point it at your folders once. After that it <span class="hl">only re-reads files that changed</span>, so updating your library takes seconds.</p></div>
-    <div class="card"><h3>Cards land exactly as they were cut</h3><p class="cite"><b>Full formatting</b> · CardMirror 1.5.0+</p><p>Each insert is a real CardMirror card: <span class="hl">tag, cite, underline, emphasis boxes and highlights</span>, right where your cursor is.</p></div>
-    <div class="card"><h3>Search popup inside CardMirror</h3><p class="cite"><b><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd></b></p><p>Press the shortcut, type, and click Insert. The popup <span class="hl">stays open so you can add several cards</span> in a row.</p></div>
-    <div class="card"><h3>Browse pockets, hats and blocks</h3><p class="cite"><b><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd></b></p><p>See any file as an outline, search headings across every file, and <span class="hl">insert a whole block with everything under it</span>.</p></div>
-    <div class="card"><h3>New downloads import themselves</h3><p class="cite"><b>Downloads folder</b> · checked every few seconds</p><p>Download a file from your team and <span class="hl">its cards are searchable a few seconds later</span>. Plain Word files with no cards are ignored.</p></div>
-  </div>
-  <div class="two">
-    <div><h3>Copycat cards stay out of the way</h3><p>When several files hold the same card (same tag, mostly the same evidence), search shows one copy and tells you where the others are. Nothing is deleted, and you can turn it off in Settings.</p></div>
-    <div><h3>Empty tags are skipped</h3><p>Headings, plan texts and tags with no evidence under them are left out of search, so every result is a card you can actually read.</p></div>
-  </div>
-</div></section>
+  <div class="wrap"><div class="call">
+    <p><b>Block browse.</b> Press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> in CardMirror to search the pockets, hats and blocks of every file you own, and drop a whole block in with every card under it.</p>
+    <a class="pill" href="#card-search">See Card Search</a>
+  </div></div>
 
-<section class="band local" id="local"><div class="wrap">
-  <h2>It runs on your Mac, not on a website</h2>
-  <p class="lede">There is no account and no server. Each person downloads the app and runs it on their own computer, and CardMirror talks to it directly.</p>
-  <div class="flow">
-    <div class="node"><b>Your debate files</b><small>Folders you choose, plus your Downloads folder. They stay where they are.</small></div>
-    <div class="arr" aria-hidden="true">→</div>
-    <div class="node mid"><b>DebateCard AI</b><small>A small app on your Mac. It keeps a search index of your cards in your home folder and starts by itself when you log in.</small></div>
-    <div class="arr" aria-hidden="true">→</div>
-    <div class="node"><b>CardMirror</b><small>The DebateCard Search plugin opens the popups and inserts cards into your document.</small></div>
-  </div>
-  <p style="margin-top:18px;font-size:15px;color:var(--soft)">The internet is only needed on the first start, to install the app's parts and its search model.</p>
-</div></section>
+  <section class="sec" style="margin-top:56px"><div class="wrap">
+    <h2>Search for your own evidence</h2>
+    <p class="lede">Skep reads your CardMirror and Word files and the open caselist library, so you can type a claim the way you'd write a tag and get the card that makes it. Cards go into your speech doc as real CardMirror cards, with every underline, emphasis box and highlight kept.</p>
+    <div class="stats">
+      <div class="stat"><b>About 4.8M</b><span>cards in the OpenCaselist library you can download into Skep, 2013–2024</span></div>
+      <div class="stat"><b>2 keys</b><span><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> to search cards, <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> to browse blocks, inside CardMirror</span></div>
+      <div class="stat"><b>$0</b><span>No account, no subscription and no API key. It runs on your own Mac.</span></div>
+    </div>
+  </div></section>
 
-<section class="band" id="setup"><div class="wrap">
-  <h2>Set it up in about 15 minutes</h2>
-  <div class="setup">
+  <section class="sec"><div class="wrap">
+    <div class="head"><h2>This season's topics</h2><a href="#topics">All topics</a></div>
+    <div class="topics" id="thome"></div>
+  </div></section>
+
+  <section class="sec" id="home-dl"><div class="wrap">
+    <div class="head"><h2>How to download Skep</h2><a class="pill br dl" href="#">Download for Mac</a></div>
+    <p class="lede">About 15 minutes, once. You need a Mac, Python 3.9 or newer, and CardMirror 1.5.0 or newer for the popups.</p>
     <ol class="steps">
-      <li><h3>Install Python 3</h3><p>Download the macOS installer from <a href="https://www.python.org/downloads/">python.org/downloads</a> and run it.</p><p class="note">Do this before step 3. A Mac comes without a full Python, even if Terminal seems to have one.</p></li>
-      <li><h3>Download and unzip DebateCard AI</h3><p>Click <a class="dl" href="#">Download</a>, open the zip, and move the <code>DebateCardAI</code> folder somewhere it can stay, such as Documents.</p><p class="note">If you move the folder later, repeat step 5.</p></li>
-      <li><h3>Double-click "Start DebateCard AI"</h3><p>The first start sets everything up, which takes a few minutes. Then the app opens in Chrome (or your usual browser).</p><p class="note">If macOS says it can't verify the developer, open System Settings → Privacy &amp; Security, scroll down, click <b>Open Anyway</b>, and double-click the file again.</p></li>
-      <li><h3>Import your folders</h3><p>In the app's <b>Import</b> tab, add the folders that hold your debate files and click <b>Import</b>. You only do this once.</p></li>
-      <li><h3>Turn on auto-start</h3><p>Double-click <b>Turn ON auto-start</b> in the folder. From now on the app starts hidden every time you log in, so the CardMirror popups always work.</p><p class="note">"Turn OFF auto-start" undoes it. Double-click Start any time you want the app's page.</p></li>
-      <li><h3>Add the plugin to CardMirror</h3><p>Make sure CardMirror is version <b>1.5.0 or newer</b>. Then in CardMirror, go to Settings → Plugins and install from GitHub: <code>louisjacobson0225debate-pixel/debatecard-ai-cardmirror</code></p><p class="note">Or choose Load plugin from file and pick <code>plugin.js</code> in the app's "CardMirror plugin" folder. A plugin loaded from a file has to be loaded again each time CardMirror restarts.</p></li>
-      <li><h3>Insert your first card</h3><p>In CardMirror press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd>, search, and click <b>Insert</b>. CardMirror asks once whether to allow DebateCard AI: click <b>Always Allow</b>. The card goes in as soon as you allow it, so don't click Insert again.</p></li>
-      <li><h3>Allow Downloads access</h3><p>The first time a new file lands in Downloads, macOS asks whether <b>Terminal</b> may access your Downloads folder. Click <b>Allow</b> so new files import themselves.</p><p class="note">You can turn auto-import off, or watch other folders, in the app's Settings tab.</p></li>
+    <li><h3>Install Python 3</h3><p>Get the macOS installer from <a href="https://www.python.org/downloads/">python.org/downloads</a> and run it, if you don't have Python 3.9 or newer yet. Skep tells you if it can't find it.</p></li>
+    <li><h3>Move Skep.app into Applications</h3><p>Open the zip and drag <b>Skep.app</b> into your Applications folder.</p></li>
+    <li><h3>Open Skep</h3><p>The first time, macOS blocks it because Skep isn't from a paid Apple developer. On macOS 15 or newer, go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>. On older macOS, right-click Skep.app and choose <b>Open</b>. The first start sets Skep up in a few minutes and opens it by itself. Later starts take seconds.</p></li>
+    <li><h3>Turn on start at login</h3><p>In Skep, go to Settings → App and start-up. Skep then starts hidden whenever you log in, so the CardMirror popups always work.</p></li>
+    <li><h3>Add the CardMirror plugin</h3><p>In CardMirror, go to Settings → Plugins → <b>Load plugin from file</b> and pick <code>plugin.js</code> in the <code>Skep add-ons/CardMirror plugin</code> folder in your home folder. The first time you insert a card, click <b>Always Allow</b>.</p></li>
+    <li><h3>Add the Chrome card cutter</h3><p>Open <code>chrome://extensions</code>, turn on Developer mode, click <b>Load unpacked</b> and pick <code>Skep add-ons/Chrome extension</code> in your home folder.</p></li>
+    <li><h3>Import your files</h3><p>In Skep's Settings, add the folders that hold your debate files. Optional: download the OpenCaselist library (about 28 GB, so check your disk space).</p></li>
+    <li><h3>Allow folder access</h3><p>When macOS asks whether Skep may use your Downloads, Documents or Desktop folder, click <b>Allow</b> so your files and cut cards import.</p></li>
+  </ol>
+  </div></section>
+  <section class="sec"><div class="wrap">
+    <div class="head"><h2>What's free</h2><a href="#get-skep">Get Skep</a></div>
+    <p class="lede">All of it. There is no paid plan.</p>
+    <div class="tiers">
+      <div class="tier"><h3>On this website</h3><div class="price">Free</div><ul><li>Speech and prep <a href="#timer">timer</a></li><li><a href="#flow">Flow</a> sheet, saved in your browser</li><li><a href="#break">Break calculator</a></li><li><a href="#guides">Guides</a> and <a href="#glossary">glossary</a></li></ul></div>
+      <div class="tier hi"><h3>With Skep on your Mac</h3><div class="price">Free</div><ul><li>AI search of every card you own</li><li>Search and browse popups in CardMirror</li><li>Block Search and Workspaces</li><li>Chrome card cutter, and cutting with Claude by copy and paste</li><li>OpenCaselist Card Bank and Topic Vault</li></ul></div>
+      <div class="tier"><h3>Scouting, in Skep</h3><div class="price">Free</div><ul><li>Scout teams: record, Elo, threat level and arguments</li><li>Who reads what and field strength</li><li>Judge scouting and a prefs sheet</li></ul></div>
+    </div>
+  </div></section>
+
+  <section class="sec"><div class="wrap">
+    <p style="font-size:18px;margin:0">New to prep? Start with <a href="#find-evidence">how to find evidence</a> and <a href="#cut-cards">how to cut cards</a>, or browse <a href="#guides">all guides</a>.</p>
+  </div></section>
+</section>
+
+<!-- FEATURES -->
+<section class="view" id="v-features" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / What Skep does</p>
+  <h1>What Skep <em>does</em></h1>
+  <p class="lede">Skep is one Mac app with everything below in its own window. It runs on your computer, so your files stay with you.</p>
+  <div class="feat">
+    <div><h3>Card Search</h3><p>AI search of your own cards, tags first. Sort by relevance, newest, oldest or author. Copycat cards from different files are folded into one.</p></div>
+    <div><h3>CardMirror popups</h3><p><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> searches your cards; <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> browses pockets, hats and blocks. Double-click to drop a card or a whole block in at your cursor, fully formatted.</p></div>
+    <div><h3>Card Cutter for Chrome</h3><p>Select text on any page, right-click, and cut a card. Underline, emphasize and highlight with one key, or press Quick cut. Saved cards are searchable straight away.</p></div>
+    <div><h3>Card Bank</h3><p>Your cards and the OpenCaselist library together, sorted by "most used by teams" and filtered by author, event, level, side and year.</p></div>
+    <div><h3>Topic Vault</h3><p>For a season, the off-case positions teams read (kritiks, counterplans, disads, T and theory), with their hats, blocks and your notes.</p></div>
+    <div><h3>Debater Search</h3><p>Paste a team's Extinction.GG page to see their record, Elo, argument profile and a threat level against your team. Past seasons come from OpenCaselist.</p></div>
+    <div><h3>Judges</h3><p>Paste a judge list and paradigms. Skep ranks the pool by how well each judge fits what you run and how fast you go, and says why.</p></div>
+    <div><h3>Workspaces</h3><p>Copy cards and blocks from anywhere in Skep into a named workspace, put them in order, and download it as one CardMirror file.</p></div>
+    <div><h3>Block Search</h3><p>Search the block headings of all your files and the OpenCaselist library and open whole blocks. Near-copies are hidden, with a list of where they are.</p></div>
+    <div><h3>Answer a speech</h3><p>Give Skep the other team's speech. It finds your answer blocks for each argument and builds your speech from your own cards, or lets Claude pick them by copy and paste.</p></div>
+    <div><h3>Auto-import</h3><p>A debate file you download, or a card you cut, shows up in search a few seconds later. Plain Word files with no cards are skipped.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to set it up</a></p>
+</div></section>
+
+<!-- APP TABS -->
+<section class="view" id="v-card-search" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Card Search</p>
+  <h1>Card Search</h1>
+  <p class="lede">AI search of every card you own, from your CardMirror and Word files.</p>
+  <div class="feat">
+    <div><h3>Search the way you tag</h3><p>Type a claim the way you'd write a tag. Skep matches what cards argue, tags first, so different wording still finds the card.</p></div>
+    <div><h3>Sort and filter</h3><p>Sort by relevance, newest, oldest or author A–Z, and filter by year or author. Every result shows its cite, date and pocket › hat › block.</p></div>
+    <div><h3>Popups inside CardMirror</h3><p><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> searches your cards; <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> browses pockets, hats and blocks. Double-click to drop a card or a whole block in at your cursor.</p></div>
+    <div><h3>Exact formatting</h3><p>Cards land as real CardMirror cards with every underline, emphasis box and highlight. Copycat cards from different files fold into one.</p></div>
+    <div><h3>View block, share, workspace</h3><p>Every card can show the block it came from, be shared as a CardMirror file or by email, or be copied into a workspace.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to download and set it up</a></p>
+</div></section>
+<section class="view" id="v-card-bank" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Card Bank</p>
+  <h1>Card Bank</h1>
+  <p class="lede">Your cards and the OpenCaselist library, searched together.</p>
+  <div class="feat">
+    <div><h3>Everything, mine, or OpenCaselist</h3><p>Pick where cards come from, then search them all at once.</p></div>
+    <div><h3>Most used by teams</h3><p>Sort by how many teams read a card, plus relevance, newest, oldest and author.</p></div>
+    <div><h3>Filters</h3><p>Narrow by author, event, level, side and years.</p></div>
+    <div><h3>The library</h3><p>Download the public OpenCaselist dataset (every event and level, 2013–2024, about 28 GB) in Settings, and add 2025–26 files you download yourself.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to download and set it up</a></p>
+</div></section>
+<section class="view" id="v-card-cutter" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Card Cutter</p>
+  <h1>Card Cutter</h1>
+  <p class="lede">Cut cards from any web page with the Skep Card Cutter for Chrome, or from pasted text.</p>
+  <div class="feat">
+    <div><h3>Right-click to cut</h3><p>Select text on a page, right-click and choose <b>Cut a card with Skep</b>, or press <kbd>Alt</kbd> <kbd>⇧</kbd> <kbd>D</kbd>.</p></div>
+    <div><h3>One-key marking</h3><p><kbd>U</kbd> underline, <kbd>E</kbd> emphasis, <kbd>H</kbd> highlight, <kbd>C</kbd> clear. <b>Quick cut</b> marks the lines that match your tag, with no AI service or API key.</p></div>
+    <div><h3>Saved as CardMirror files</h3><p>Cards go into <code>Downloads/Skep clips</code> as real CardMirror files and show up in search straight away.</p></div>
+    <div><h3>Cut with Claude</h3><p>Skep writes the instructions; you paste them into Claude and paste the answer back. Claude adds the cite, checks the meaning and highlights, and Skep checks the card word for word against the article. No API key.</p></div>
+    <div><h3>My cut cards</h3><p>The Card Cutter tab lists everything you've cut, lets you cut from pasted text, and shows how to install the Chrome extension.</p></div>
+  </div>
+  <p style="margin-top:20px">New to cutting? Read <a href="#cut-cards">how to cut cards</a>.</p>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to download and set it up</a></p>
+</div></section>
+<section class="view" id="v-topic-vault" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Topic Vault</p>
+  <h1>Topic Vault</h1>
+  <p class="lede">For a season, the OFFs teams read, with their hats, blocks and your notes.</p>
+  <div class="feat">
+    <div><h3>OFFs found for you</h3><p>Kritiks, counterplans, disads, topicality, procedurals and theory are picked out of files' headings, such as "Cap K", "States CP" or "Politics DA". Answers ("AT", "A2") aren't counted.</p></div>
+    <div><h3>Hats and blocks</h3><p>Switch between OFFs, Hats and Blocks to see what the field is reading and how often.</p></div>
+    <div><h3>Your notes</h3><p>Keep prep notes next to each position.</p></div>
+    <div><h3>From the library</h3><p>Built from your OpenCaselist downloads, so it covers what teams actually disclose.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to download and set it up</a></p>
+</div></section>
+<section class="view" id="v-debater-search" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Scouting</p>
+  <h1>Scouting</h1>
+  <p class="lede">Scout a team before you debate them.</p>
+  <div class="feat">
+    <div><h3>2025–26 from Extinction.GG</h3><p>Paste a team's Extinction.GG link, or send the page from Chrome. Skep reads their record, Elo and argument profile from that one page.</p></div>
+    <div><h3>Threat level</h3><p>Enter your team's Elo to see how likely they are to beat you, from Very low to Very high. Fewer than 8 rounds is marked "few rounds".</p></div>
+    <div><h3>Past seasons</h3><p>Earlier seasons come from the OpenCaselist library: what a team read and on which side.</p></div>
+    <div><h3>Who reads what</h3><p>Pick a season and an argument to see which teams filed it, from the OpenCaselist files in your library.</p></div>
+    <div><h3>Field strength</h3><p>Paste a tournament's entries to see the average Elo, the top teams and threat levels.</p></div>
+    <div><h3>Polite by design</h3><p>Skep only opens a page when you ask. It doesn't crawl any site.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to download and set it up</a></p>
+</div></section>
+<section class="view" id="v-judges" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Judges</p>
+  <h1>Judges</h1>
+  <p class="lede">Find the judges who fit how you debate.</p>
+  <div class="feat">
+    <div><h3>Judge Finder</h3><p>Pick what you run and how fast you go, paste the tournament's judge list and their paradigms. Skep ranks the pool by fit and explains why.</p></div>
+    <div><h3>Judge scouting</h3><p>One judge's paradigm (tech, flay or lay) and the rounds they judged in OpenCaselist round reports, or a whole pool at once.</p></div>
+    <div><h3>Prefs sheet</h3><p>Turn the ranked pool into pref categories and strikes you can edit and download as a spreadsheet.</p></div>
+    <div><h3>My judges</h3><p>Save judges and notes for the next tournament.</p></div>
+    <div><h3>No log-in needed</h3><p>Skep doesn't sign in to Tabroom or fetch pages from it. You paste the text, or send the page from Chrome.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to download and set it up</a></p>
+</div></section>
+<section class="view" id="v-settings" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Settings</p>
+  <h1>Settings</h1>
+  <p class="lede">Where you set Skep up after you download it.</p>
+  <div class="feat">
+    <div><h3>Import my files</h3><p>Add the folders that hold your CardMirror and Word debate files. Later imports only read new or changed files.</p></div>
+    <div><h3>OpenCaselist library</h3><p>Download the public OpenCaselist dataset, about 28 GB. Check your free disk space first.</p></div>
+    <div><h3>Add my OpenCaselist downloads</h3><p>Point Skep at folders of 2025–26 files you downloaded from opencaselist.com. Queue several folders and Skep imports them one after another, with progress and time left.</p></div>
+    <div><h3>Search settings</h3><p>Auto-import from Downloads, copycat card hiding and other search options.</p></div>
+    <div><h3>App and start-up</h3><p>Start Skep hidden when you log in, and find the Chrome extension and CardMirror plugin.</p></div>
+  </div>
+  <p style="margin-top:28px"><a class="pill br big dl" href="#">Download Skep for Mac</a> &nbsp; <a href="#get-skep">How to download and set it up</a></p>
+</div></section>
+
+<!-- TOPICS -->
+<section class="view" id="v-topics" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Topics</p>
+  <h1>Topics</h1>
+  <p class="lede">The 2026–27 topics by event. Check the exact wording of each resolution on the <a href="https://www.speechanddebate.org/topics/">NSDA topics page</a> before you write a case.</p>
+  <div class="topics" id="tall"></div>
+  <div class="prose">
+    <h2>Prepping a new topic with Skep</h2>
+    <ol>
+      <li>Download open-source files for the topic from <a href="https://opencaselist.com">opencaselist.com</a> into one folder, then add it in Skep under Settings → Add my OpenCaselist downloads.</li>
+      <li>Open Topic Vault to see which off-case positions teams are reading, and how often.</li>
+      <li>Search the Card Bank for the arguments you expect, sorted by "most used by teams".</li>
+      <li>Cut what's missing with the Chrome card cutter. See <a href="#cut-cards">how to cut cards</a>.</li>
     </ol>
-    <aside class="need">
-      <h3>What you need</h3>
-      <ul>
-        <li>A Mac</li>
-        <li>Python 3 (free, step 1)</li>
-        <li>CardMirror 1.5.0 or newer</li>
-        <li>Internet for the first start</li>
-      </ul>
-      <a class="btn main dl" href="#">Download for Mac</a>
-      <p class="cite" style="margin:10px 0 0">Version Final 1.6 · plugin 1.3.0</p>
-    </aside>
   </div>
 </div></section>
 
-<section class="band keys" id="keys"><div class="wrap">
-  <h2>Shortcuts</h2>
-  <div class="cols">
-    <div>
-      <h3>Search popup</h3>
-      <table><tbody>
-        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd></td><td>Open the search popup</td></tr>
-        <tr><td>Type</td><td>Results update as you type</td></tr>
-        <tr><td><kbd>Enter</kbd></td><td>Search right away</td></tr>
-        <tr><td>Show card</td><td>Preview the whole card first</td></tr>
-        <tr><td>Insert</td><td>Put the card at your cursor</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>Close</td></tr>
-      </tbody></table>
-    </div>
-    <div>
-      <h3>Browse popup</h3>
-      <table><tbody>
-        <tr><td><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd></td><td>Open the browse popup</td></tr>
-        <tr><td><kbd>Tab</kbd> or <kbd>⌘</kbd> <kbd>1</kbd>–<kbd>4</kbd></td><td>Switch All, Pockets, Hats, Blocks</td></tr>
-        <tr><td><kbd>Enter</kbd></td><td>Insert the item with everything under it</td></tr>
-        <tr><td><kbd>⇧</kbd> <kbd>Enter</kbd></td><td>Open that file in CardMirror</td></tr>
-        <tr><td><kbd>Esc</kbd></td><td>Back to the file list</td></tr>
-      </tbody></table>
-    </div>
+<!-- GUIDES -->
+<section class="view" id="v-guides" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Guides</p>
+  <h1>Guides</h1>
+  <p class="lede">Short, practical guides for debaters, coaches and new judges.</p>
+  <div class="topics">
+    <a class="tcard" href="#find-evidence"><small>Prep</small><b>How to find evidence</b></a>
+    <a class="tcard" href="#cut-cards"><small>Prep</small><b>How to cut cards</b></a>
+    <a class="tcard" href="#how-to-judge"><small>Judging</small><b>How to judge a debate</b></a>
+    <a class="tcard" href="#get-skep"><small>Skep</small><b>Set up Skep</b></a>
+    <a class="tcard" href="#glossary"><small>Reference</small><b>Glossary</b></a>
+    <a class="tcard" href="#help"><small>Skep</small><b>Fix a problem</b></a>
   </div>
-  <p style="margin-top:20px">Prefer other keys? Change them in CardMirror's keyboard settings.</p>
 </div></section>
 
-<section class="band" id="help"><div class="wrap faq">
-  <h2>If something isn't working</h2>
-  <details><summary>The popup says it can't reach DebateCard AI</summary><p>The app isn't running. Double-click <b>Start DebateCard AI</b>, or turn on auto-start (step 5) so it always runs after you log in. Quitting Terminal with ⌘Q stops the app.</p></details>
-  <details><summary>Cards go in without highlights, or the tag lands in the wrong place</summary><p>Your CardMirror is older than 1.5.0. Update CardMirror, then try again. Older versions can only receive the card's parts, not its formatting.</p></details>
-  <details><summary>CardMirror won't load the plugin</summary><p>An older copy is probably still loaded. In CardMirror, uninstall any "DebateCard AI" or "DebateCard Search" plugin, quit CardMirror with ⌘Q, reopen it, then install again.</p></details>
-  <details><summary>I updated DebateCard AI but still see the old version</summary><p>Check the version line at the top of the app's page. Double-clicking Start in the new folder stops any older copy and moves auto-start to the new folder. You can delete the old folder afterwards; your card index is kept.</p></details>
-  <details><summary>New downloads aren't showing up</summary><p>macOS may have blocked Terminal from your Downloads folder. Open System Settings → Privacy &amp; Security → Files and Folders, turn on Downloads for Terminal, then start DebateCard AI again. Only files with debate cards (tags) are imported.</p></details>
-  <details><summary>Where is my data kept?</summary><p>Only on your Mac, in a hidden folder called <code>.debatecard_ai</code> in your home folder. Your debate files are never changed.</p></details>
-</div></section>
-
-<footer class="band"><div class="wrap">
-  <div>
-    <h3 style="margin-bottom:8px">DebateCard AI</h3>
-    <p>Made by a debater, for debaters. Free to use.</p>
-    <p>DebateCard AI is an independent project and is not made by or affiliated with CardMirror.</p>
-  </div>
+<section class="view" id="v-find-evidence" hidden><div class="wrap page"><div class="prose">
+  <p class="crumb"><a href="#">Home</a> / <a href="#guides">Guides</a> / Find evidence</p>
+  <h1>How to find <em>evidence</em></h1>
+  <p class="lede">Good research starts with the argument, not the search box.</p>
+  <h2>1. Write the tag first</h2>
+  <p>Before you search, write the one sentence you need a card to prove, such as "a moratorium raises electricity prices". Skep's search is built for this: it matches what a card argues, so a tag-shaped query finds cards that say the same thing in other words.</p>
+  <h2>2. Search what you already own</h2>
+  <p>Your team's files and past camp files usually have the card already. In CardMirror press <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> and type the tag. Use <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> when you need a whole block rather than one card.</p>
+  <h2>3. Then search the open caselist</h2>
+  <p>Teams disclose what they read on the open caselist. In Skep's Card Bank, sort by "most used by teams" to see which cards the field trusts, and filter by event, side and year.</p>
+  <h2>4. Go to the source when you need something new</h2>
   <ul>
-    <li><a class="dl" href="#">Download for Mac</a></li>
-    <li><a href="https://github.com/louisjacobson0225debate-pixel/debatecard-ai-cardmirror">Plugin on GitHub</a></li>
-    <li><a href="https://github.com/ant981228/cardmirror">CardMirror</a></li>
-    <li><a href="https://www.python.org/downloads/">Python downloads</a></li>
+    <li>Prefer recent, qualified authors: academics, think tanks, government reports and major newspapers.</li>
+    <li>Search with the words an expert would use, not debate words. "Nuclear deterrence credibility" beats "nukes bad".</li>
+    <li>Google Scholar, your library's databases and agency reports are good places for warrants.</li>
   </ul>
+  <h2>5. Read the whole article</h2>
+  <p>A card has to say what your tag says, in context. If the next paragraph takes it back, your opponent will find it. Then <a href="#cut-cards">cut the card</a>.</p>
+</div></div></section>
+
+<section class="view" id="v-cut-cards" hidden><div class="wrap page"><div class="prose">
+  <p class="crumb"><a href="#">Home</a> / <a href="#guides">Guides</a> / Cut cards</p>
+  <h1>How to cut <em>cards</em></h1>
+  <p class="lede">A card is a tag, a cite and the evidence, marked so you can read the important part fast.</p>
+  <div class="ex">
+    <div class="t">Moratoriums raise power prices: demand shifts to fewer, older plants</div>
+    <div class="c"><b>Example 25</b>, energy economist, sample cite, Journal of Example Studies, 3-4-2025, URL</div>
+    <span class="u">When</span> <mark class="u">new capacity is blocked</mark><span class="u">, demand</span> moves to existing plants, many of which are <mark class="u">older and costlier to run</mark>. Over the following years <span class="u">wholesale prices rose</span> in the regions studied, <mark class="u"><b>with households paying most of the increase</b></mark>.
+  </div>
+  <p class="mute">Sample card for illustration.</p>
+  <h2>The parts</h2>
+  <ul>
+    <li><b>Tag:</b> your one-sentence claim, in your words. It should say only what the card proves.</li>
+    <li><b>Cite:</b> author's last name and year in bold, then qualifications, title, publication, date and link. Judges and opponents must be able to find it.</li>
+    <li><b>Underline</b> the words that carry the argument, keeping full sentences readable.</li>
+    <li><b>Highlight</b> what you'll actually read aloud. Read on its own, it should still be grammatical.</li>
+    <li><b>Emphasis</b> (a box, or bold) marks the few words you want the judge to hear.</li>
+  </ul>
+  <h2>Cutting with Skep in Chrome</h2>
+  <ol>
+    <li>Select the paragraph on the page, right-click and choose <b>Cut a card with Skep</b> (or <kbd>Alt</kbd> <kbd>⇧</kbd> <kbd>D</kbd>).</li>
+    <li>Write the tag. Skep fills in what it can of the cite from the page.</li>
+    <li>Select words and press <kbd>U</kbd> to underline, <kbd>E</kbd> to emphasize, <kbd>H</kbd> to highlight or <kbd>C</kbd> to clear. Or press <b>Quick cut</b> to mark the lines that match your tag, then fix it by hand.</li>
+    <li>Save. The card lands in a CardMirror file in <code>Downloads/Skep clips</code> and is searchable at once.</li>
+  </ol>
+  <h2>Rules that keep you out of trouble</h2>
+  <ul>
+    <li>Never cut out words that change the meaning. Card clipping (claiming to read text you skipped) can lose you the round.</li>
+    <li>Keep the full paragraph in the card, even the parts you don't highlight.</li>
+    <li>Don't make the tag stronger than the evidence.</li>
+  </ul>
+</div></div></section>
+
+<section class="view" id="v-how-to-judge" hidden><div class="wrap page"><div class="prose">
+  <p class="crumb"><a href="#">Home</a> / <a href="#guides">Guides</a> / How to judge</p>
+  <h1>How to judge <em>a debate</em></h1>
+  <p class="lede">You don't need debate experience to judge well. You need to listen, take notes and explain your decision.</p>
+  <h2>Before the round</h2>
+  <ul><li>Find your room and ballot on Tabroom. Write a short paradigm there: how fast you can follow and what you value.</li><li>Have paper or the <a href="#flow">flow</a> page open, and the <a href="#timer">timer</a> if debaters ask you to keep time.</li></ul>
+  <h2>During the round</h2>
+  <ul><li>Write down each argument as it's made, one column per speech. Draw a line when a later speech answers it.</li><li>Arguments not answered are usually treated as conceded, if the other side points that out.</li><li>Don't add your own arguments. Judge what was said in the room.</li></ul>
+  <h2>Deciding</h2>
+  <ol><li>Look at the last two speeches. What does each side say is the most important issue?</li><li>On that issue, who had the better reasoning and evidence, and who answered the other side?</li><li>Pick a winner, then give speaker points for clarity, strategy and conduct.</li></ol>
+  <h2>The ballot</h2>
+  <p>Write a reason for decision (RFD) that names the deciding issue and why one side won it. Add one or two kind, specific tips for each debater.</p>
+  <p class="mute">Speech times for each event are in the <a href="#timer">timer</a>. Check your tournament's rules, which can differ.</p>
+</div></div></section>
+
+<!-- GLOSSARY -->
+<section class="view" id="v-glossary" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Glossary</p>
+  <h1>Glossary</h1>
+  <p class="lede">Debate terms explained in plain words.</p>
+  <input class="filter" id="gq" type="search" placeholder="Filter terms" aria-label="Filter glossary">
+  <dl class="gl" id="gl"></dl>
+</div></section>
+
+<!-- TIMER -->
+<section class="view" id="v-timer" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / In round / Timer</p>
+  <h1>Timer</h1>
+  <div class="bar2"><label for="tev" class="mute">Event</label><select id="tev"></select><span class="mute">Times follow common NSDA and college rules. Check your tournament's.</span></div>
+  <div class="tool">
+    <div class="panel">
+      <div class="clock" id="clk">4:00</div>
+      <div class="now" id="cnow">Pick a speech</div>
+      <div class="row"><button class="pill br big" id="tgo" type="button">Start</button><button class="pill big" id="trs" type="button">Reset</button><button class="pill big" id="tm" type="button">−10s</button><button class="pill big" id="tp" type="button">+10s</button></div>
+      <div class="preps" id="preps"></div>
+    </div>
+    <div class="panel"><h3 style="margin-bottom:10px">Speeches</h3><div class="sp" id="sp"></div></div>
+  </div>
+</div></section>
+
+<!-- BREAK -->
+<section class="view" id="v-break" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / In round / Break calculator</p>
+  <h1>Break calculator</h1>
+  <p class="lede">Your chance of breaking, from your record so far.</p>
+  <div class="tool">
+    <div class="panel">
+      <p class="mute" style="margin:0">Chance you break</p>
+      <div class="odds" id="bodds">50%</div>
+      <p id="bsay" style="margin-top:8px"></p>
+      <div class="bars" id="bbars"></div>
+    </div>
+    <div class="panel">
+      <div class="two"><label class="f">Prelim rounds<input id="bn" type="number" min="1" max="12" value="6"></label><label class="f">Wins needed<input id="bk" type="number" min="0" max="12" value="4"></label></div>
+      <div class="two"><label class="f">Wins so far<input id="bw" type="number" min="0" max="12" value="2"></label><label class="f">Losses so far<input id="bl" type="number" min="0" max="12" value="1"></label></div>
+      <label class="f">Your chance of winning each round: <span id="bpv">50%</span><input id="bp" type="range" min="5" max="95" step="5" value="50"></label>
+      <p class="mute" style="margin:0">This treats every round as an independent coin flip at your chance. Ties at the cutoff, speaker points and power-matching aren't counted.</p>
+    </div>
+  </div>
+</div></section>
+
+<!-- FLOW -->
+<section class="view" id="v-flow" hidden><div class="wrap page" style="max-width:1280px">
+  <p class="crumb"><a href="#">Home</a> / In round / Flow</p>
+  <h1>Flow</h1>
+  <div class="bar2"><select id="fev" aria-label="Event"></select><select id="fsheet" aria-label="Sheet"></select><button class="pill" id="fadd" type="button">New sheet</button><span class="confirm" id="fclr"><button class="pill" type="button">Clear this sheet</button></span><span class="mute" id="fsave">Saved in this browser as you type.</span></div>
+  <div class="flowwrap"><div class="flow" id="flow"></div></div>
+</div></section>
+
+<!-- GET SKEP -->
+<section class="view" id="v-get-skep" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / How to download</p>
+  <h1>How to download <em>Skep</em></h1>
+  <p class="lede">About 15 minutes, once. You need a Mac, Python 3.9 or newer, and CardMirror 1.5.0 or newer for the popups. The first start needs the internet.</p>
+  <p><a class="pill br big dl" href="#">Download Skep for Mac</a></p>
+  <ol class="steps">
+    <li><h3>Install Python 3</h3><p>Get the macOS installer from <a href="https://www.python.org/downloads/">python.org/downloads</a> and run it, if you don't have Python 3.9 or newer yet. Skep tells you if it can't find it.</p></li>
+    <li><h3>Move Skep.app into Applications</h3><p>Open the zip and drag <b>Skep.app</b> into your Applications folder.</p></li>
+    <li><h3>Open Skep</h3><p>The first time, macOS blocks it because Skep isn't from a paid Apple developer. On macOS 15 or newer, go to System Settings → Privacy &amp; Security and click <b>Open Anyway</b>. On older macOS, right-click Skep.app and choose <b>Open</b>. The first start sets Skep up in a few minutes and opens it by itself. Later starts take seconds.</p></li>
+    <li><h3>Turn on start at login</h3><p>In Skep, go to Settings → App and start-up. Skep then starts hidden whenever you log in, so the CardMirror popups always work.</p></li>
+    <li><h3>Add the CardMirror plugin</h3><p>In CardMirror, go to Settings → Plugins → <b>Load plugin from file</b> and pick <code>plugin.js</code> in the <code>Skep add-ons/CardMirror plugin</code> folder in your home folder. The first time you insert a card, click <b>Always Allow</b>.</p></li>
+    <li><h3>Add the Chrome card cutter</h3><p>Open <code>chrome://extensions</code>, turn on Developer mode, click <b>Load unpacked</b> and pick <code>Skep add-ons/Chrome extension</code> in your home folder.</p></li>
+    <li><h3>Import your files</h3><p>In Skep's Settings, add the folders that hold your debate files. Optional: download the OpenCaselist library (about 28 GB, so check your disk space).</p></li>
+    <li><h3>Allow folder access</h3><p>When macOS asks whether Skep may use your Downloads, Documents or Desktop folder, click <b>Allow</b> so your files and cut cards import.</p></li>
+  </ol>
+  <h2 style="margin-top:40px">Shortcuts</h2>
+  <div class="feat">
+    <div><h3>In CardMirror</h3><p><kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>D</kbd> search cards · <kbd>⌘</kbd> <kbd>⇧</kbd> <kbd>B</kbd> browse blocks · double-click inserts · <kbd>Tab</kbd> previews · <kbd>⇧</kbd> <kbd>Tab</kbd> or <kbd>⌘</kbd> <kbd>1</kbd>–<kbd>4</kbd> switches levels · <kbd>⇧</kbd> <kbd>Enter</kbd> opens the file</p></div>
+    <div><h3>In the Chrome cutter</h3><p><kbd>Alt</kbd> <kbd>⇧</kbd> <kbd>D</kbd> cut a card · <kbd>U</kbd> underline · <kbd>E</kbd> emphasis · <kbd>H</kbd> highlight · <kbd>C</kbd> clear · Quick cut marks the lines that match your tag</p></div>
+  </div>
+</div></section>
+
+<!-- HELP -->
+<section class="view" id="v-help" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Help</p>
+  <h1>Help</h1>
+  <p class="lede">Most problems are one of these. Still stuck? <a href="https://github.com/louisjacobson0225debate-pixel/debatecard-ai-cardmirror/issues">Open an issue on GitHub</a>.</p>
+  <details class="q"><summary>The popup says it can't reach Skep</summary><p>Skep isn't running. Open the Skep app, or turn on start at login in Settings → App and start-up. Closing Skep's window keeps it running; Skep → Stop Skep in the menu bar stops it.</p></details>
+  <details class="q"><summary>I still have DebateCard AI or Debate Prep</summary><p>Starting Skep stops both and turns off the old auto-start. In CardMirror, uninstall "DebateCard Search", quit with ⌘Q, reopen, and load the Skep plugin. In Chrome, remove "Debate Prep Clipper" and load Skep's extension. Your cards carry over.</p></details>
+  <details class="q"><summary>Skep won't open, or says it isn't responding</summary><p>Use Skep 1.5.1 or newer. The first start takes a few minutes and opens Skep by itself. If it still doesn't open, look at <code>~/Library/Application Support/Skep/skep.log</code>, or open an issue with what it says.</p></details>
+  <details class="q"><summary>I used the Skep folder with "Start Skep" before</summary><p>Opening Skep.app takes over from it. Your cards, library and import queue carry over. Reload the Chrome extension from <code>Skep add-ons</code> before you delete the old folder.</p></details>
+  <details class="q"><summary>Cards go in without highlights</summary><p>Your CardMirror is older than 1.5.0. Update it and try again.</p></details>
+  <details class="q"><summary>CardMirror won't load the plugin</summary><p>An older copy is still loaded. Uninstall it in Settings → Plugins, quit CardMirror with ⌘Q, reopen, and load it again.</p></details>
+  <details class="q"><summary>New downloads or cut cards don't show up</summary><p>macOS may be blocking Skep from Downloads. Turn it on in System Settings → Privacy &amp; Security → Files and Folders, then open Skep again.</p></details>
+  <details class="q"><summary>Where is my data?</summary><p>Only on your Mac, in the hidden folders <code>.debatecard_ai</code> and <code>.debate_prep</code> in your home folder. Your debate files are never changed. The flow and timer on this website save only in your own browser.</p></details>
+</div></section>
+
+<!-- CHANGELOG -->
+<section class="view" id="v-changelog" hidden><div class="wrap page">
+  <p class="crumb"><a href="#">Home</a> / Changelog</p>
+  <h1>Changelog</h1>
+  <div class="log"><h3>Skep 1.5.1 · December 23, 2026</h3><ul><li>Skep is a Mac app with its own window and icon, no Chrome or Terminal.</li><li>Start at login from Settings. Fixed the app showing "not responding" on its first start.</li></ul></div>
+  <div class="log"><h3>Skep 1.4 · December 23, 2026</h3><ul><li>Workspaces, Block Search, View block and Share on every card.</li><li>Cut with Claude and Answer a speech, by copy and paste.</li><li>New menu: Topic, Cards, Blocks, Prep, Scouting, Settings. Who reads what, Judge scouting and Judge prefs.</li></ul></div>
+  <div class="log"><h3>Skep 1.1 to 1.3 · December 23, 2026</h3><ul><li>Dark mode and a top menu.</li><li>Import progress with time left, and a folder queue that runs overnight.</li><li>Faster Word file reading.</li></ul></div>
+  <div class="log"><h3>Skep 1.0 · December 10, 2026</h3><ul><li>DebateCard AI and Debate Prep are now one app, Skep.</li><li>Card Bank, Topic Vault, Debater Search with threat levels, and Judge Finder.</li><li>Chrome card cutter saves real CardMirror files and has Quick cut.</li><li>The CardMirror plugin is now called Skep.</li></ul></div>
+  <div class="log"><h3>DebateCard AI 1.4 to 1.6 · December 9–10, 2026</h3><ul><li>Browse popup for pockets, hats and blocks, with level tabs and file opening.</li><li>New downloads import themselves.</li></ul></div>
+  <div class="log"><h3>DebateCard AI 1.0 to 1.3 · December 9, 2026</h3><ul><li>Search popup in CardMirror with full formatting, auto-start, and empty tags skipped.</li></ul></div>
+</div></section>
+
+<!-- ABOUT -->
+<section class="view" id="v-about" hidden><div class="wrap page"><div class="prose">
+  <p class="crumb"><a href="#">Home</a> / About</p>
+  <h1>About <em>Skep</em></h1>
+  <p class="lede">Skep is made by a debater, for debaters, and it's free.</p>
+  <p>It started as a way to find cards in a pile of files mid-round, and grew into a full prep app. It runs on your own Mac, so there is no account and nothing to pay for.</p>
+  <p>Skep is an independent project. It isn't made by or affiliated with CardMirror, OpenCaselist, Extinction.GG, Tabroom or the NSDA. It reads public data only when you ask it to.</p>
+</div></div></section>
+
+</main>
+
+<footer><div class="wrap">
+  <div class="fgrid">
+    <div><a class="logo" href="#" style="margin-bottom:10px">Skep</a><p class="mute" style="max-width:320px">A free Mac app for finding, cutting and reading debate evidence, for PF, LD and Policy.</p></div>
+    <div><h3>Skep</h3><ul><li><a href="#get-skep">How to download</a></li><li><a href="#card-search">Card Search</a></li><li><a href="#card-bank">Card Bank</a></li><li><a href="#card-cutter">Card Cutter</a></li><li><a href="#topic-vault">Topic Vault</a></li><li><a href="#debater-search">Debater Search</a></li><li><a href="#judges">Judges</a></li><li><a href="#settings">Settings</a></li><li><a href="#changelog">Changelog</a></li></ul></div>
+    <div><h3>Learn</h3><ul><li><a href="#topics">Topics</a></li><li><a href="#guides">Guides</a></li><li><a href="#glossary">Glossary</a></li><li><a href="#about">About</a></li></ul></div>
+    <div><h3>Tools</h3><ul><li><a href="#timer">Timer</a></li><li><a href="#flow">Flow</a></li><li><a href="#break">Break calculator</a></li><li><a href="#help">Help</a></li></ul></div>
+  </div>
+  <div class="legal"><span>© 2026 Skep</span><span>Not affiliated with CardMirror, OpenCaselist or the NSDA.</span></div>
 </div></footer>
 
 <script>
 {
-  const DOWNLOAD = "https://github.com/louisjacobson0225debate-pixel/debatecard-ai-cardmirror/releases/latest/download/DebateCardAI.zip";
-  for (const a of document.querySelectorAll("a.dl")) a.href = DOWNLOAD;
+const DOWNLOAD="https://github.com/louisjacobson0225debate-pixel/debatecard-ai-cardmirror/releases/latest/download/Skep.zip";
+for(const a of document.querySelectorAll("a.dl"))a.href=DOWNLOAD;
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem("skep."+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem("skep."+k,JSON.stringify(v))}catch(e){}}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+/* topics */
+const TOPICS=[["PF","November/December 2026","NATO and the TPNW"],["LD","November/December 2026","De-extinction"],["Policy","2026–27 season","National health insurance"],["College Policy","2026–27 season","Arms transfers"],["PF","September/October 2026","Data center moratorium"],["LD","September/October 2026","Space colonization"]];
+const tc=t=>`<a class="tcard" href="#topics"><small>${t[0]} · ${t[1]}</small><b>${t[2]}</b></a>`;
+$("#thome").innerHTML=TOPICS.slice(0,6).map(tc).join("");
+$("#tall").innerHTML=TOPICS.map(t=>tc(t).replace('href="#topics"','href="https://www.speechanddebate.org/topics/"')).join("");
+
+/* events and speech times (minutes) */
+const EV={
+ PF:{prep:3,sp:[["Team A constructive",4],["Team B constructive",4],["Crossfire",3],["Team A rebuttal",4],["Team B rebuttal",4],["Crossfire",3],["Team A summary",3],["Team B summary",3],["Grand crossfire",3],["Team A final focus",2],["Team B final focus",2]]},
+ LD:{prep:4,sp:[["Aff constructive",6],["Cross-ex",3],["Neg constructive",7],["Cross-ex",3],["1st aff rebuttal",4],["Neg rebuttal",6],["2nd aff rebuttal",3]]},
+ Policy:{prep:8,sp:[["1AC",8],["Cross-ex",3],["1NC",8],["Cross-ex",3],["2AC",8],["Cross-ex",3],["2NC",8],["Cross-ex",3],["1NR",5],["1AR",5],["2NR",5],["2AR",5]]},
+ "College Policy":{prep:10,sp:[["1AC",9],["Cross-ex",3],["1NC",9],["Cross-ex",3],["2AC",9],["Cross-ex",3],["2NC",9],["Cross-ex",3],["1NR",6],["1AR",6],["2NR",6],["2AR",6]]}
+};
+const names=Object.keys(EV);
+let ev=store.get("event","PF");if(!EV[ev])ev="PF";
+const idb=$("#idebate");
+idb.insertAdjacentHTML("beforeend",names.map(n=>`<button class="chip o" type="button" data-ev="${n}">${n}</button>`).join(""));
+const opt=names.map(n=>`<option>${n}</option>`).join("");
+$("#tev").innerHTML=opt;$("#fev").innerHTML=opt;
+function setEvent(n){ev=n;store.set("event",n);for(const b of idb.querySelectorAll("[data-ev]"))b.setAttribute("aria-pressed",b.dataset.ev===n);$("#tev").value=n;$("#fev").value=n;tSetup();fRender()}
+idb.addEventListener("click",e=>{const b=e.target.closest("[data-ev]");if(b)setEvent(b.dataset.ev)});
+$("#tev").addEventListener("change",e=>setEvent(e.target.value));
+$("#fev").addEventListener("change",e=>setEvent(e.target.value));
+
+/* timer */
+let tLeft=240,tRun=null,tLast=0,cur=-1,active="speech",prep={a:180,b:180};
+const fmt=s=>{s=Math.max(0,Math.ceil(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+function beep(){try{const c=new (window.AudioContext||window.webkitAudioContext)(),o=c.createOscillator(),g=c.createGain();o.connect(g);g.connect(c.destination);o.frequency.value=880;g.gain.value=.15;o.start();o.stop(c.currentTime+.6)}catch(e){}}
+function tDraw(){const v=active==="speech"?tLeft:prep[active];const k=$("#clk");k.textContent=fmt(v);k.className="clock"+(v<=0?" zero":v<=30?" low":"");$("#cnow").textContent=active==="speech"?(cur<0?"Pick a speech":EV[ev].sp[cur][0]):(active==="a"?"Aff / Team A prep":"Neg / Team B prep");$("#pa").textContent=fmt(prep.a);$("#pb").textContent=fmt(prep.b);$("#tgo").textContent=tRun?"Pause":"Start";$("#pba").setAttribute("aria-pressed",active==="a");$("#pbb").setAttribute("aria-pressed",active==="b");for(const b of document.querySelectorAll("#sp button"))b.setAttribute("aria-pressed",active==="speech"&&+b.dataset.i===cur)}
+function tStop(){clearInterval(tRun);tRun=null}
+function tick(){const n=performance.now(),d=(n-tLast)/1000;tLast=n;if(active==="speech"){tLeft-=d;if(tLeft<=0){tLeft=0;tStop();beep()}}else{prep[active]-=d;if(prep[active]<=0){prep[active]=0;tStop();beep()}}tDraw()}
+function tGo(){if(tRun){tStop()}else{if((active==="speech"?tLeft:prep[active])<=0)return;tLast=performance.now();tRun=setInterval(tick,200)}tDraw()}
+function tSetup(){tStop();const E=EV[ev];$("#sp").innerHTML=E.sp.map((s,i)=>`<button type="button" data-i="${i}">${esc(s[0])}<small>${s[1]} min</small></button>`).join("");$("#preps").innerHTML=`<button class="prep" id="pba" type="button">Aff / A prep<b id="pa"></b></button><button class="prep" id="pbb" type="button">Neg / B prep<b id="pb"></b></button>`;prep={a:E.prep*60,b:E.prep*60};cur=0;active="speech";tLeft=E.sp[0][1]*60;tDraw()}
+$("#sp").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;tStop();cur=+b.dataset.i;active="speech";tLeft=EV[ev].sp[cur][1]*60;tDraw()});
+$("#preps").addEventListener("click",e=>{const b=e.target.closest(".prep");if(!b)return;const w=b.id==="pba"?"a":"b";if(active===w){tGo();return}tStop();active=w;tGo()});
+$("#tgo").addEventListener("click",tGo);
+$("#trs").addEventListener("click",()=>{tStop();if(active==="speech")tLeft=cur<0?0:EV[ev].sp[cur][1]*60;else prep[active]=EV[ev].prep*60;tDraw()});
+const adj=d=>{if(active==="speech")tLeft=Math.max(0,tLeft+d);else prep[active]=Math.max(0,prep[active]+d);tDraw()};
+$("#tm").addEventListener("click",()=>adj(-10));$("#tp").addEventListener("click",()=>adj(10));
+document.addEventListener("keydown",e=>{if(location.hash==="#timer"&&e.code==="Space"&&!/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName)){e.preventDefault();tGo()}});
+
+/* break calculator */
+const C=(n,k)=>{let r=1;for(let i=1;i<=k;i++)r=r*(n-k+i)/i;return r};
+function bCalc(){const n=+$("#bn").value||0,k=+$("#bk").value||0,w=Math.min(+$("#bw").value||0,n),l=Math.min(+$("#bl").value||0,n-w),p=(+$("#bp").value)/100;$("#bpv").textContent=Math.round(p*100)+"%";const r=Math.max(0,n-w-l),need=Math.max(0,k-w);let tot=0,rows=[];for(let j=0;j<=r;j++){const pr=C(r,j)*p**j*(1-p)**(r-j);if(j>=need)tot+=pr;rows.push([w+j,l+r-j,pr,j>=need])}const pct=need>r?0:tot;$("#bodds").textContent=(pct>0&&pct<.01?"<1":Math.round(pct*100))+"%";$("#bsay").textContent=need===0?`You already have ${k} wins. You're in.`:need>r?`You need ${need} more wins but only ${r} rounds are left.`:`You need ${need} more win${need>1?"s":""} in your last ${r} round${r>1?"s":""}.`;const mx=Math.max(...rows.map(x=>x[2]),.0001);$("#bbars").innerHTML=r?rows.reverse().map(x=>`<div class="bar"><span>${x[0]}–${x[1]}</span><i class="${x[3]?"ok":""}" style="width:${Math.max(2,x[2]/mx*100)}%"></i><span>${Math.round(x[2]*100)}%</span></div>`).join("")+`<p class="mute" style="margin-top:8px">Finishing records. Shaded ones break.</p>`:""}
+for(const id of ["#bn","#bk","#bw","#bl","#bp"])$(id).addEventListener("input",bCalc);
+
+/* flow */
+let sheets=store.get("sheets",null);if(!Array.isArray(sheets)||!sheets.length)sheets=[{name:"Sheet 1",cols:{}}];
+let si=Math.min(store.get("sheet",0),sheets.length-1);
+const fcols=()=>EV[ev].sp.filter(s=>!/cross/i.test(s[0])).map(s=>s[0]);
+function fRender(){$("#fsheet").innerHTML=sheets.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join("");$("#fsheet").value=si;const S=sheets[si];const cols=fcols();$("#flow").innerHTML=cols.map((c,i)=>`<div><b>${esc(c)}</b><textarea data-c="${i}" aria-label="${esc(c)}"></textarea></div>`).join("");for(const t of document.querySelectorAll("#flow textarea"))t.value=(S.cols[ev]||[])[+t.dataset.c]||""}
+let fT;$("#flow").addEventListener("input",e=>{const t=e.target;if(!t.dataset)return;const S=sheets[si];(S.cols[ev]=S.cols[ev]||[])[+t.dataset.c]=t.value;clearTimeout(fT);fT=setTimeout(()=>{store.set("sheets",sheets);$("#fsave").textContent="Saved in this browser."},300)});
+$("#fsheet").addEventListener("change",e=>{si=+e.target.value;store.set("sheet",si);fRender()});
+$("#fadd").addEventListener("click",()=>{sheets.push({name:"Sheet "+(sheets.length+1),cols:{}});si=sheets.length-1;store.set("sheets",sheets);store.set("sheet",si);fRender()});
+const fc=$("#fclr");
+fc.addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;if(b.dataset.a==="yes"){sheets[si].cols[ev]=[];store.set("sheets",sheets);fRender()}if(b.dataset.a){fc.innerHTML='<button class="pill" type="button">Clear this sheet</button>';return}fc.innerHTML='Clear it? <button class="pill" type="button" data-a="yes">Yes, clear</button><button class="pill" type="button" data-a="no">Keep</button>'});
+
+/* glossary */
+const GL=[["Aff (affirmative)","The side that argues for the resolution."],["Neg (negative)","The side that argues against the resolution or the aff's plan."],["Analytic","An argument made in your own words, without a card."],["Block","A group of prepared cards answering one argument. In policy, also the 2NC and 1NR back to back."],["Break","Making it from prelims into elimination rounds."],["Card","A piece of evidence: tag, cite and the quoted text, marked up."],["Card clipping","Claiming to read marked text you skipped. A serious ethics violation."],["Case","The aff's main speech, or a side's prepared position."],["Cite","Who wrote the evidence, their qualifications, where and when it was published."],["CP (counterplan)","A neg alternative that solves the aff's problem in another way."],["Cross-ex (CX)","Questioning time between speeches. Crossfire in PF."],["DA (disadvantage)","A neg argument that the aff's plan causes something bad."],["Disclosure","Posting what you read on the open caselist so others can prepare."],["Drop","Failing to answer an argument. Dropped arguments are usually treated as true."],["Elim","An elimination round after prelims."],["Elo","A rating from past results, used by Extinction.GG and Skep's threat level."],["Emphasis","A box or bold around the few words you want the judge to notice."],["Extend","Bringing an argument from an earlier speech forward so it still counts."],["Flay","A judge between lay and tech: some experience, prefers clear, slower debate."],["Flow","Notes of a round, one column per speech, so you can track each argument."],["Framework","How the judge should evaluate the round, such as a value and criterion in LD."],["Hat","The middle heading level in a Verbatim or CardMirror file, under a pocket."],["Highlight","The marked words you actually read aloud."],["Impact","Why an argument matters: what happens, how big, how likely and how soon."],["K (kritik)","A neg argument that challenges the assumptions behind the aff."],["Lay judge","A judge with little debate experience. Speak clearly and explain everything."],["Link","The step that ties the other side's position to your argument."],["Off","An off-case position, such as a DA, CP, K or T. \"Three off\" means three of them."],["Paradigm","A judge's written statement of how they decide rounds."],["Perm (permutation)","An aff test that the plan and the counterplan or alternative can both happen."],["Pocket","The top heading level in a Verbatim or CardMirror file."],["Prefs","Your ranking of the judges in a pool, used for assignments at some tournaments."],["Prep time","Time each side can use during the round to get ready for a speech."],["Speaker points (speaks)","Points a judge gives each debater for their speaking."],["Speech doc","The file of cards you send before you speak."],["Spreading","Speaking very fast to fit in more arguments."],["T (topicality)","A neg argument that the aff falls outside the resolution."],["Tag","The one-sentence claim at the top of a card."],["Tech judge","An experienced judge who decides on the flow and handles speed."],["Theory","Arguments about the rules of debate itself, such as whether a practice is fair."],["Turn","Showing an argument actually helps your side instead of the other's."],["Uniqueness","Why the impact isn't already happening without the plan."],["Weighing","Comparing impacts to show why yours matter more. Central in PF."]];
+function gRender(q){q=(q||"").toLowerCase();$("#gl").innerHTML=GL.filter(g=>!q||(g[0]+" "+g[1]).toLowerCase().includes(q)).map(g=>`<div><dt>${esc(g[0])}</dt><dd>${esc(g[1])}</dd></div>`).join("")||'<p class="mute">No terms match.</p>'}
+$("#gq").addEventListener("input",e=>gRender(e.target.value));
+
+/* site search */
+const IDX=[["Timer","Speech and prep clocks","timer"],["Flow","Flow a round in your browser","flow"],["Break calculator","Odds of breaking from your record","break"],["How to cut cards","Guide","cut-cards"],["How to find evidence","Guide","find-evidence"],["How to judge","Guide for new judges","how-to-judge"],["Glossary","Debate terms","glossary"],["Topics","This season's topics","topics"],["Set up Skep","Download and install","get-skep"],["What Skep does","Features","features"],["Card Search","Skep tab","card-search"],["Card Bank","Skep tab","card-bank"],["Card Cutter","Skep tab","card-cutter"],["Topic Vault","Skep tab","topic-vault"],["Scouting","Scout teams, who reads what, field strength","debater-search"],["Workspaces","Skep feature","features"],["Block Search","Skep feature","features"],["Answer a speech","Skep feature","features"],["Cut with Claude","Skep feature","card-cutter"],["Judges","Skep tab","judges"],["Settings","Skep tab","settings"],["How to download","Download and install","get-skep"],["Card search and CardMirror popups","Skep feature","features"],["Debater Search and threat level","Skep feature, scouting","features"],["Judge Finder","Skep feature, judges and paradigms","features"],["Topic Vault","Skep feature, off-case positions","features"],["Card Bank and OpenCaselist","Skep feature","features"],["Help","Fix a problem","help"],["Changelog","What's new","changelog"],["About","Who makes Skep","about"]].concat(GL.map(g=>[g[0],"Glossary","glossary"]));
+const sq=$("#sq"),sr=$("#sres");let hits=[],sel=0;
+function sRender(){const q=sq.value.trim().toLowerCase();if(!q){sr.hidden=true;return}hits=IDX.filter(x=>(x[0]+" "+x[1]).toLowerCase().includes(q)).slice(0,7);sel=0;sr.hidden=false;sr.innerHTML=hits.length?hits.map((h,i)=>`<a href="#${h[2]}" class="${i===sel?"sel":""}">${esc(h[0])}<small>${esc(h[1])}</small></a>`).join(""):'<p class="mute" style="padding:10px 14px;margin:0">Nothing on this site matches. To search your cards, use Skep on your Mac.</p>'}
+sq.addEventListener("input",sRender);
+sq.addEventListener("keydown",e=>{if(sr.hidden||!hits.length)return;if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=(sel+(e.key==="ArrowDown"?1:hits.length-1))%hits.length;[...sr.children].forEach((a,i)=>a.classList.toggle("sel",i===sel))}if(e.key==="Escape")sr.hidden=true});
+$("#sform").addEventListener("submit",e=>{e.preventDefault();if(hits[sel]){location.hash=hits[sel][2];sr.hidden=true}});
+document.addEventListener("click",e=>{if(!e.target.closest(".sbox"))sr.hidden=true;for(const d of document.querySelectorAll("details.dd[open]"))if(!d.contains(e.target)||e.target.closest(".menu a"))d.open=false});
+
+/* routing */
+const views=[...document.querySelectorAll(".view")].map(v=>v.id.slice(2));
+function route(){const h=location.hash.slice(1);const v=views.includes(h)?h:"home";for(const id of views)document.getElementById("v-"+id).hidden=id!==v;for(const a of document.querySelectorAll("[data-nav]"))a.classList.toggle("on",a.dataset.nav===v);if(v!=="timer")tStop();window.scrollTo(0,0)}
+window.addEventListener("hashchange",route);
+
+gRender("");setEvent(ev);bCalc();route();
 }
 </script>
 </body>
